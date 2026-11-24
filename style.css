@@ -116,6 +116,13 @@ button, a {
             transition: none;
             animation: flip 0.5s ease calc((sibling-index() - 1) * 200ms) both;
         }
+
+        &.flip.win .cell {
+            z-index: 1;
+            animation:
+                flip 0.5s ease calc((sibling-index() - 1) * 200ms) both,
+                bounce 0.6s ease-in-out calc(((sibling-index()) * 75ms) + (sibling-count() * 200ms)) both;
+        }
     }
 
     &.resetting .cell {
@@ -179,7 +186,6 @@ button, a {
 
 @keyframes flip {
     0% {
-        transform: rotateX(0deg);
         background-color: transparent;
         border-color: var(--start-border);
     }
@@ -194,13 +200,12 @@ button, a {
     }
 
     50% {
-        transform: rotateX(90deg);
+        rotate: x 90deg;
         background-color: var(--tile-color);
         border-color: var(--tile-color);
     }
 
     100% {
-        transform: rotateX(0deg);
         background-color: var(--tile-color);
         border-color: var(--tile-color);
     }
@@ -218,19 +223,19 @@ button, a {
 
 @keyframes bounce {
     20% {
-        transform: translateY(0);
+        translate: 0 0;
     }
 
     40% {
-        transform: translateY(-30px);
+        translate: 0 -30px;
     }
 
-    60% {
-        transform: translateY(20px);
+    55% {
+        translate: 0 20px;
     }
 
-    100% {
-        transform: translateY(0);
+    75% {
+        translate: 0 -10px;
     }
 }
 
