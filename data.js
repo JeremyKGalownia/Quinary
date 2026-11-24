@@ -62,4 +62,4 @@ const [solutions, guesses, daily] = await Promise.all([
 
 export const validSolutions = solutions;
 export const validGuesses = new Set([...solutions, ...guesses]);
-export const dailyWord = daily;
+export const dailyWord = daily.word;
