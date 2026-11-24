@@ -224,11 +224,11 @@ async function handleKey(key) {
 		return;
 	}
 
-	if(!validGuesses.has(typedWord)) {
-		const row = grid.children[currentRow]
+	if (!validGuesses.has(typedWord)) {
+		const row = grid.children[currentRow];
 		row.classList.add("shake");
 		row.addEventListener("animationend", () => row.classList.remove("shake"));
-		return
+		return;
 	}
 
 	const guess = typedWord;
@@ -246,9 +246,9 @@ async function handleKey(key) {
 	typedWord = "";
 	currentRow++;
 
-	if(won || currentRow === 6) {
-		if(!won) {
-			alert(`The word was "${targetWord}"`)
+	if (won || currentRow === 6) {
+		if (!won) {
+			alert(`The word was "${targetWord}"`);
 		}
 		newGame();
 		return;
@@ -314,6 +314,10 @@ document.addEventListener("keydown", (event) => {
 
 	if (!/^[a-z]$/i.test(key) && key !== "Backspace" && key !== "Enter") {
 		return;
+	}
+
+	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r") {
+		event.preventDefault();
 	}
 
 	keyboard.querySelector(`[data-key="${key.toUpperCase()}"]`)?.classList.add("active");
