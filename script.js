@@ -1,6 +1,6 @@
-import { validSolutions, validGuesses, dailyWord } from "./data.js";
+import { wordDataPromise } from "./data.js";
 import { initKeyboard, setKeyActive } from "./keyboard.js";
-
+const { validSolutions, validGuesses, dailyWord } = await wordDataPromise;
 const time = document.getElementById("time");
 const grid = document.getElementById("grid");
 const keyboard = document.getElementById("keyboard");
@@ -227,7 +227,7 @@ async function handleKey(key) {
 		endTime = performance.now();
 		stopTimer();
 		const elapsed = formatTime(endTime - startTime, true);
-		alert(elapsed);
+		alert(`Time: ${elapsed}`);
 	}
 	await flipRow(guess, result, won);
 
