@@ -45,7 +45,8 @@ function constructGrid() {
 
 function resetGrid() {
 	grid.querySelectorAll(".row").forEach((row) => {
-		row.classList.remove("flip");
+		row.classList.remove("flip", "win");
+
 		row.querySelectorAll(".cell").forEach((cell) => {
 			cell.replaceChildren();
 			cell.className = "cell";
@@ -298,7 +299,6 @@ function resetTimer() {
 
 async function newGame() {
 	resetTimer();
-	resetGrid();
 	keyQueue.length = 0;
 	isAnimating = true;
 	resetKeyboard();
@@ -309,6 +309,7 @@ async function newGame() {
 	if (coloredCells.length) {
 		grid.classList.add("resetting");
 		void grid.offsetWidth;
+
 		const cell = coloredCells[0];
 		const transition = new Promise((resolve) => {
 			function onEnd(event) {
@@ -328,14 +329,16 @@ async function newGame() {
 
 	resetGrid();
 	grid.classList.remove("resetting");
+
 	currentCol = 0;
 	currentRow = 0;
 	pattern = "";
 	typedWord = "";
 
 	const daily = new URLSearchParams(window.location.search).has("daily");
+
 	targetWord =
-		daily && dailyWord.length === 5 ?
+		daily && dailyWord?.length === 5 ?
 			dailyWord
 		:	validSolutions[Math.floor(Math.random() * validSolutions.length)].toLowerCase();
 
