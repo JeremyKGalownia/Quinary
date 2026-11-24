@@ -312,12 +312,11 @@ keyboard.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
 	const key = event.key;
 
-	if (!/^[a-z]$/i.test(key) && key !== "Backspace" && key !== "Enter") {
+	if (
+		(!/^[a-z]$/i.test(key) && key !== "Backspace" && key !== "Enter") ||
+		((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r")
+	) {
 		return;
-	}
-
-	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r") {
-		event.preventDefault();
 	}
 
 	keyboard.querySelector(`[data-key="${key.toUpperCase()}"]`)?.classList.add("active");
