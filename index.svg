@@ -3,14 +3,14 @@
      xmlns:xhtml="http://www.w3.org/1999/xhtml"
      width="100%" height="100%"
      style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden">
-  <title>Winfinite - Infinite Wordle</title>
+  <title>Wordle</title>
   <foreignObject x="0" y="0" width="100%" height="100%">
     <xhtml:body xmlns="http://www.w3.org/1999/xhtml">
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width,initial-scale=1" />
       <title>Wordle</title>
-      <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABo0lEQVR4nO2XvUrDUBiGn9Qmxb8SiA66eJxEF5M7aGeXbi5uXoG7oIIX4OLoNdils7kD4yQOIQcFBzVyILaQgj9DWkE0xxZtu+RdAof3S55A8nCOQRYXOOhdx5EA2AOkAQjgsjJr2Y5wcifi6Jm0k1Kr1fR3DgKUUtqe7/sACqgbwDnQ2Dndpro4nzvUPGphtStEUaQFqNfrSCm1PSklnuehlGqWAHd5Y0n78P+OEALXdQHc0tiempMCoACYOIABRJUZS+gkBBDLmLTTRQiBaZryp061WrXDMLSB/m+Wm56wZLmPkTwm2oG00wVgYS6GzJ7fcn93i1IpkMlGF6UUAGUAZ8WhcbilHWgeteDxmbPjdW1vd/+apxdnIGP6vj/5b6AAKAAKgKFMaBlvrK1Oa3s3UYcpc340JkyB+/e5z7Vuu0vaTr/0kvYroEZjwuThhcbB771B946FCQuAkQHkbVjGBjBMSkAQy/hXD/xnpJT982FgkJ2ILwB7eWMpdyiWMQCDGHPamsk1YZIkKgxDW2Um8ozeugBOgM0BX+KvuQIOgeADBtO21xAjAAYAAAAASUVORK5CYII=" />
-      <link rel="apple-touch-icon" href="data:image/x-icon;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABo0lEQVR4nO2XvUrDUBiGn9Qmxb8SiA66eJxEF5M7aGeXbi5uXoG7oIIX4OLoNdils7kD4yQOIQcFBzVyILaQgj9DWkE0xxZtu+RdAof3S55A8nCOQRYXOOhdx5EA2AOkAQjgsjJr2Y5wcifi6Jm0k1Kr1fR3DgKUUtqe7/sACqgbwDnQ2Dndpro4nzvUPGphtStEUaQFqNfrSCm1PSklnuehlGqWAHd5Y0n78P+OEALXdQHc0tiempMCoACYOIABRJUZS+gkBBDLmLTTRQiBaZryp061WrXDMLSB/m+Wm56wZLmPkTwm2oG00wVgYS6GzJ7fcn93i1IpkMlGF6UUAGUAZ8WhcbilHWgeteDxmbPjdW1vd/+apxdnIGP6vj/5b6AAKAAKgKFMaBlvrK1Oa3s3UYcpc340JkyB+/e5z7Vuu0vaTr/0kvYroEZjwuThhcbB771B946FCQuAkQHkbVjGBjBMSkAQy/hXD/xnpJT982FgkJ2ILwB7eWMpdyiWMQCDGHPamsk1YZIkKgxDW2Um8ozeugBOgM0BX+KvuQIOgeADBtO21xAjAAYAAAAASUVORK5CYII=" />
+      <link rel="icon" href="./favicon.png" />
+      <link rel="apple-touch-icon" href="./favicon.png" />
       <link rel="stylesheet" href="./style.css" />
 
       <div id="grid"></div>
