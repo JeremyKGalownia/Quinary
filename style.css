@@ -31,6 +31,10 @@ body {
     flex-direction: column;
 }
 
+button, a {
+    touch-action: manipulation;
+}
+
 #grid,
 #keyboard {
     width: min(90vw, 52dvh, 480px);
