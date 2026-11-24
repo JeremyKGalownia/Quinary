@@ -38,7 +38,6 @@ body {
     background: #000;
     color: var(--txt);
     overflow: hidden;
-    overscroll-behavior: none;
     position: fixed;
     touch-action: none;
 }
@@ -64,7 +63,6 @@ header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 0 5px;
     position: relative;
     border-bottom: 1px solid #242424;
 
@@ -107,8 +105,9 @@ button, a {
     place-content: center;
     width: 45px;
     height: 45px;
-
     border-radius: 9px;
+    translate: -3px 0;
+
     transition:
         background-color 0.2s ease,
         border-color 0.2s ease,
@@ -137,7 +136,7 @@ button, a {
 }
 
 #grid,
-#keyboard {
+#keyboard, header {
     --width: min(90vw, 52dvh, 480px);
     width: var(--width);
 }
