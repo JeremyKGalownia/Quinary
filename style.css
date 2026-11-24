@@ -152,8 +152,8 @@ body {
                 background-color: var(--tile-color);
             }
 
-            &:active {
-                transform: scale(0.95);
+            &:active, &.active {
+                transform: scale(0.9);
             }
 
             &[data-key="ENTER"] {
