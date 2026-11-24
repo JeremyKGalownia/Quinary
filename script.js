@@ -1,13 +1,20 @@
-const [answersRes, guessesRes] = await Promise.all([
+const date = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+
+const [answersRes, guessesRes, dailyRes] = await Promise.all([
 	fetch("https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/answer-pool.json"),
 	fetch("https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/valid-guesses.json"),
+	fetch(`https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/daily_${date}.json`),
 ]);
 
 if (!answersRes.ok || !guessesRes.ok) {
 	throw new Error(`Failed to fetch word lists: ${answersRes.status} / ${guessesRes.status}`);
 }
 
-const [validAnswers, guessList] = await Promise.all([answersRes.json(), guessesRes.json()]);
+if (!guessesRes.ok) {
+	throw new Error(`Failed to fetch daily word: ${dailyRes.status}`);
+}
+
+const [validAnswers, guessList, dailyWord] = await Promise.all([answersRes.json(), guessesRes.json(), dailyRes.json()]);
 
 if (!Array.isArray(validAnswers) || !Array.isArray(guessList) || !validAnswers.length) {
 	throw new Error("Invalid word list data.");
@@ -16,6 +23,7 @@ if (!Array.isArray(validAnswers) || !Array.isArray(guessList) || !validAnswers.l
 const validGuesses = new Set([...validAnswers, ...guessList]);
 const grid = document.getElementById("grid");
 const keyboard = document.getElementById("keyboard");
+const keyQueue = [];
 
 if (!grid || !keyboard) {
 	throw new Error("Could not find #grid or #keyboard.");
@@ -25,6 +33,7 @@ const priority = { absent: 1, present: 2, correct: 3 };
 const states = ["correct", "present", "absent"];
 const symbols = { correct: "🟩", present: "🟨", absent: "⬛" };
 
+let isProcessingQueue = false;
 let currentCol = 0;
 let currentRow = 0;
 let targetWord = "";
@@ -144,22 +153,22 @@ function constructKeyboard() {
 	keyboard.innerHTML = rows
 		.map(
 			(row) => `
-        <div class="row">
-            ${row
-				.map(
-					(key) => `
-                <button class="key" data-key="${key}">
-                    ${
-						key === "BACKSPACE" ? "⌫"
-						: key === "ENTER" ? "⏎"
-						: key
-					}
-                </button>
-            `,
-				)
-				.join("")}
-        </div>
-    `,
+            <div class="row">
+                ${row
+					.map(
+						(key) => `
+                        <button class="key" data-key="${key}">
+                            ${
+								key === "BACKSPACE" ? "⌫"
+								: key === "ENTER" ? "⏎"
+								: key
+							}
+                        </button>
+                    `,
+					)
+					.join("")}
+            </div>
+        `,
 		)
 		.join("");
 }
@@ -227,7 +236,7 @@ async function handleKey(key) {
 	if (!validGuesses.has(typedWord)) {
 		const row = grid.children[currentRow];
 		row.classList.add("shake");
-		row.addEventListener("animationend", () => row.classList.remove("shake"));
+		row.addEventListener("animationend", () => row.classList.remove("shake"), { once: true });
 		return;
 	}
 
@@ -250,14 +259,39 @@ async function handleKey(key) {
 		if (!won) {
 			alert(`The word was "${targetWord}"`);
 		}
-		newGame();
+
+		await newGame();
 		return;
 	}
 
 	setCellActive(currentCol, currentRow);
 }
 
+function enqueueKey(key) {
+	keyQueue.push(key);
+	processKeyQueue();
+}
+
+async function processKeyQueue() {
+	if (isProcessingQueue) return;
+
+	isProcessingQueue = true;
+
+	try {
+		while (keyQueue.length) {
+			await handleKey(keyQueue.shift());
+		}
+	} finally {
+		isProcessingQueue = false;
+
+		if (keyQueue.length) {
+			processKeyQueue();
+		}
+	}
+}
+
 async function newGame() {
+	keyQueue.length = 0;
 	isAnimating = true;
 	resetKeyboard();
 
@@ -306,7 +340,7 @@ newGame();
 
 keyboard.addEventListener("click", (event) => {
 	const key = event.target.closest(".key");
-	if (key) handleKey(key.dataset.key);
+	if (key) enqueueKey(key.dataset.key);
 });
 
 document.addEventListener("keydown", (event) => {
@@ -314,13 +348,13 @@ document.addEventListener("keydown", (event) => {
 
 	if (
 		(!/^[a-z]$/i.test(key) && key !== "Backspace" && key !== "Enter") ||
-		((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r")
+		((event.ctrlKey || event.metaKey) && key.toLowerCase() === "r")
 	) {
 		return;
 	}
 
 	keyboard.querySelector(`[data-key="${key.toUpperCase()}"]`)?.classList.add("active");
-	handleKey(key);
+	enqueueKey(key);
 });
 
 document.addEventListener("keyup", (event) => {
