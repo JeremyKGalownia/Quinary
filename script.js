@@ -1,5 +1,7 @@
 import { wordDataPromise } from "./data.js";
-import { initKeyboard, setKeyActive } from "./keyboard.js";
+import {  setKeyActive, initKeyboard, updateKeyboardKey, resetKeyboard } from "./keyboard.js";
+import { constructGrid, getCell, setCellActive, setCellState, resetGrid } from "./board.js";
+
 const { validSolutions, validGuesses, dailyWord } = await wordDataPromise;
 const time = document.getElementById("time");
 const grid = document.getElementById("grid");
@@ -10,14 +12,9 @@ if (!grid || !keyboard) {
 	throw new Error("Could not find #grid or #keyboard.");
 }
 
-const priority = { absent: 1, present: 2, correct: 3 };
 const states = ["correct", "present", "absent"];
 const symbols = { correct: "🟩", present: "🟨", absent: "⬛" };
 
-let startTime = null;
-let endTime = null;
-let hasStarted = false;
-let intervalId = null;
 let isProcessingQueue = false;
 let currentCol = 0;
 let currentRow = 0;
@@ -25,63 +22,48 @@ let targetWord = "";
 let typedWord = "";
 let pattern = "";
 let isAnimating = false;
+let startTime = null;
+let hasStarted = false;
+let intervalId = null;
 
-function constructGrid() {
-	const fragment = document.createDocumentFragment();
-	for (let r = 0; r < 6; r++) {
-		const row = document.createElement("div");
-		row.className = "row";
-		for (let c = 0; c < 5; c++) {
-			const cell = document.createElement("div");
-			cell.className = "cell";
-			cell.dataset.col = c;
-			cell.dataset.row = r;
-			row.appendChild(cell);
-		}
-		fragment.appendChild(row);
+function formatTime(time, ms = false) {
+	const minutes = Math.floor(time / 60000);
+	const seconds = Math.floor((time % 60000) / 1000);
+
+	return `${minutes}:${String(seconds).padStart(2, "0")}${
+		ms ? `.${String(Math.floor((time % 1000) / 10)).padStart(2, "0")}` : ""
+	}`;
+}
+
+ function stopTimer() {
+	if (intervalId === null) {
+		return;
 	}
-	grid.replaceChildren(fragment);
+
+	clearInterval(intervalId);
+	intervalId = null;
 }
 
-function resetGrid() {
-	grid.querySelectorAll(".row").forEach((row) => {
-		row.classList.remove("flip", "win");
-
-		row.querySelectorAll(".cell").forEach((cell) => {
-			cell.replaceChildren();
-			cell.className = "cell";
-		});
-	});
-}
-
-function resetKeyboard() {
-	keyboard.querySelectorAll(".key").forEach((key) => {
-		key.classList.remove(...states);
-	});
-}
-
-function getCell(col, row) {
-	return grid.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
-}
-
-function setCellState(col, row, state) {
-	getCell(col, row)?.classList.add(state);
-}
-
-function setCellActive(col, row) {
-	if (col >= 5 || row >= 6) return;
-	grid.querySelector(".cell.active")?.classList.remove("active");
-	setCellState(col, row, "active");
-}
-
-function updateKeyboardKey(letter, state) {
-	const key = keyboard.querySelector(`[data-key="${letter.toUpperCase()}"]`);
-	if (!key) return;
-	const currentState = states.find((s) => key.classList.contains(s));
-	if (!currentState || priority[state] > priority[currentState]) {
-		key.classList.remove(...states);
-		key.classList.add(state);
+ function startTimer() {
+	if (intervalId !== null) {
+		return;
 	}
+	if (!startTime) {
+		startTime = performance.now();
+	}
+	intervalId = setInterval(() => {
+		time.textContent = formatTime(Math.floor(performance.now() - startTime));
+	}, 250);
+}
+
+ function resetTimer() {
+	stopTimer();
+	hasStarted = false;
+	time.textContent = "--:--";
+}
+
+ function getElapsed() {
+	return formatTime(performance.now() - startTime, true);
 }
 
 function cssTimeToMs(value) {
@@ -130,26 +112,6 @@ function flipRow(guess, result, won = false) {
 	});
 }
 
-function constructKeyboard() {
-	const rows = [[..."QWERTYUIOP"], [..."ASDFGHJKL"], ["ENTER", ..."ZXCVBNM", "BACKSPACE"]];
-
-	keyboard.innerHTML = rows
-		.map(
-			(row) =>
-				`<div class="row">${row
-					.map(
-						(key) =>
-							`<button class="key" data-key="${key}">${
-								key === "BACKSPACE" ? "⌫"
-								: key === "ENTER" ? "⏎"
-								: key
-							}</button>`,
-					)
-					.join("")}</div>`,
-		)
-		.join("");
-}
-
 function scoreGuess(guess, target) {
 	const remaining = Object.create(null);
 	const result = Array(5);
@@ -184,7 +146,7 @@ async function handleKey(key) {
 		if (currentCol >= 5) return;
 		if (!hasStarted) {
 			hasStarted = true;
-			startTime = performance.now();
+			
 			startTimer();
 		}
 		typedWord += keyF;
@@ -224,9 +186,8 @@ async function handleKey(key) {
 	}
 
 	if (won) {
-		endTime = performance.now();
+		const elapsed = getElapsed();
 		stopTimer();
-		const elapsed = formatTime(endTime - startTime, true);
 		alert(`Time: ${elapsed}`);
 	}
 	await flipRow(guess, result, won);
@@ -265,36 +226,6 @@ async function processKeyQueue() {
 			processKeyQueue();
 		}
 	}
-}
-
-function formatTime(time, ms = false) {
-	const minutes = Math.floor(time / 60000);
-	const seconds = Math.floor((time % 60000) / 1000);
-
-	return `${minutes}:${String(seconds).padStart(2, "0")}${
-		ms ? `.${String(Math.floor((time % 1000) / 10)).padStart(2, "0")}` : ""
-	}`;
-}
-
-function stopTimer() {
-	if (intervalId === null) return;
-
-	clearInterval(intervalId);
-	intervalId = null;
-}
-
-function startTimer() {
-	if (intervalId !== null) return;
-
-	intervalId = setInterval(() => {
-		time.textContent = formatTime(Math.floor(performance.now() - startTime));
-	}, 250);
-}
-
-function resetTimer() {
-	stopTimer();
-	hasStarted = false;
-	time.textContent = "--:--";
 }
 
 async function newGame() {
@@ -357,27 +288,8 @@ function navigateTo(url) {
 }
 
 constructGrid();
-constructKeyboard();
+initKeyboard(enqueueKey, states);
 newGame();
-
-keyboard.addEventListener("click", (event) => {
-	const key = event.target.closest(".key");
-	if (key) enqueueKey(key.dataset.key);
-});
-
-document.addEventListener("keydown", (event) => {
-	if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-	const key = event.key;
-	if (!/^[a-z]$/i.test(key) && key !== "Backspace" && key !== "Enter") {
-		return;
-	}
-	setKeyActive(key, true);
-	enqueueKey(key);
-});
-
-document.addEventListener("keyup", (event) => {
-	setKeyActive(event.key, false);
-});
 
 document.addEventListener("click", (e) => {
 	const link = e.target.closest("[data-link]");
