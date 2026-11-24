@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0 maximum-scale=1.0, user-scalable=no" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 		<title>Winfinite - Infinite Wordle</title>
 		<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
 		<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
@@ -13,8 +13,23 @@
 		<link rel="stylesheet" href="./style.css" />
 	</head>
 	<body>
-		<div id="grid"></div>
-		<div id="keyboard"></div>
+		<header>
+			<a href="/" id="home"><img src="./favicon/favicon.svg" alt="Winfinite logo" /></a>
+			<span class="name">Winfinite</span>
+		</header>
+		<main>
+			<div id="menu"></div>
+			<div class="game">
+				<div id="meta">
+					<span>Time: </span>
+					<span id="time">00:00</span>
+				</div>
+				<div id="grid"></div>
+			</div>
+
+			<div id="keyboard"></div>
+		</main>
+
 		<script src="./script.js" type="module"></script>
 	</body>
 </html>
