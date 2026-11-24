@@ -21,6 +21,10 @@ body {
     min-height: 100%;
     background: #000;
     color: var(--txt);
+    overflow: hidden;
+    overscroll-behavior: none;
+    position: fixed;
+    touch-action: none;
 }
 
 body {
