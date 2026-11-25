@@ -121,6 +121,7 @@ button, a {
     outline: none;
     border: none;
     -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
 }
 
 #time {
@@ -290,7 +291,6 @@ button, a {
             font-weight: 500;
             color: color-mix(in srgb, var(--txt) 70%, transparent);
             font-size: clamp(0.65rem, 5cqi, 1.5rem);
-            cursor: pointer;
 
             &.absent {
                 filter: brightness(70%);
