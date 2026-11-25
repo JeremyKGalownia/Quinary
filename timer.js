@@ -15,22 +15,18 @@ function formatTime(time, speedrun = false) {
 	return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-function createTimer(displayElement = null) {
-	const speedrun = document.documentElement.dataset.speedrun === "true";
-
+function createTimer(displayElement = null, speedrun = false) {
 	let startTime = null;
 	let endTime = null;
 	let intervalId = null;
 
 	function getTime() {
 		if (startTime === null) return 0;
-
 		return (endTime ?? performance.now()) - startTime;
 	}
 
 	function updateDisplay() {
 		if (!displayElement || startTime === null) return;
-
 		displayElement.textContent = formatTime(getTime(), speedrun);
 	}
 
