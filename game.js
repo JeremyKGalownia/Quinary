@@ -107,7 +107,7 @@ async function handleKey(key) {
 	currentRow++;
 
 	if (won || currentRow === 6) {
-		if (!won) alert(`The word was ${targetWord}`);
+		if (!won) alert(`The word was ${targetWord}\nTime: ${timer.getElapsed()}`);
 		await newGame();
 		return;
 	}
@@ -169,7 +169,9 @@ async function initGame(wordData, mode = "casual") {
 	validGuesses = wordData.validGuesses;
 	dailyWord = wordData.dailyWord;
 	gameMode = mode === "daily" ? "daily" : "casual";
-	timer = createTimer(time);
+	timer = timer = createTimer(time, {
+		speedrun: document.documentElement.dataset.speedrun === "true",
+	});
 	initialized = true;
 
 	// constructGrid();
