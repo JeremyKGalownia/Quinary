@@ -74,7 +74,7 @@ body {
         font-weight: 700;
         color: var(--tile-color);
     }
-    
+
 }
 
 #daily {
@@ -311,15 +311,17 @@ textarea,
                 background-color: var(--tile-color);
             }
 
-            &[data-key='ENTER'] {
+            /* &[data-key='ENTER'] {
                 scale: -1 1;
-            }
+            } */
 
 
             &[data-key='ENTER'],
             &[data-key='BACKSPACE'] {
+                background: transparent;
+                border: 1px solid var(--border);
                 flex: 1.5;
-                font-size: clamp(0.55rem, 5cqi, 1.5rem);
+                font-size: clamp(0.55rem, 4cqi, 1.5rem);
             }
         }
     }
