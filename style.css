@@ -60,13 +60,14 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 25px;
+    gap: 18px;
 
     button {
-        width: min(50vw, 200px);
-        padding: 12px 0;
+        width: min(70%, 240px);
+        min-height: 52px;
+        padding: 12px 20px;
         border-radius: 200px;
-        font-size: 4cqi;
+        font-size: clamp(1rem, 2vw, 1.25rem);
         font-weight: 700;
         color: var(--tile-color);
     }
