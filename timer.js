@@ -1,51 +1,85 @@
-function formatTime(time, ms = false) {
-	const minutes = Math.floor(time / 60000);
-	const seconds = Math.floor((time % 60000) / 1000);
+function formatTime(time, speedrun = false) {
+	time = Math.max(0, time);
 
-	return `${minutes}:${String(seconds).padStart(2, "0")}${
-		ms ? `.${String(Math.floor((time % 1000) / 10)).padStart(2, "0")}` : ""
-	}`;
+	if (speedrun) {
+		const totalSeconds = Math.floor(time / 1000);
+		const hundredths = Math.floor((time % 1000) / 10);
+
+		return `${totalSeconds}.${String(hundredths).padStart(2, "0")}`;
+	}
+
+	const totalSeconds = Math.floor(time / 1000);
+	const minutes = Math.floor(totalSeconds / 60);
+	const seconds = totalSeconds % 60;
+
+	return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
 function createTimer(displayElement = null) {
+	const speedrun = document.documentElement.dataset.speedrun === "true";
+
 	let startTime = null;
 	let endTime = null;
 	let intervalId = null;
 
+	function getTime() {
+		if (startTime === null) return 0;
+
+		return (endTime ?? performance.now()) - startTime;
+	}
+
 	function updateDisplay() {
 		if (!displayElement || startTime === null) return;
-		displayElement.textContent = formatTime(performance.now() - startTime);
+
+		displayElement.textContent = formatTime(getTime(), speedrun);
 	}
 
 	function start() {
 		if (intervalId !== null) return;
-		if (startTime === null) startTime = performance.now();
+
+		if (startTime === null) {
+			startTime = performance.now();
+		}
+
 		endTime = null;
+
 		updateDisplay();
-		intervalId = setInterval(updateDisplay, 250);
+		intervalId = setInterval(updateDisplay, speedrun ? 10 : 250);
 	}
 
 	function stop() {
-		if (startTime !== null && endTime === null) endTime = performance.now();
+		if (startTime !== null && endTime === null) {
+			endTime = performance.now();
+		}
+
 		if (intervalId !== null) {
 			clearInterval(intervalId);
 			intervalId = null;
 		}
+		updateDisplay();
 	}
 
 	function reset() {
 		stop();
+
 		startTime = null;
 		endTime = null;
-		if (displayElement) displayElement.textContent = "--:--";
+
+		if (displayElement) {
+			displayElement.textContent = speedrun ? "--.--" : "--:--";
+		}
 	}
 
 	function getElapsed() {
-		if (startTime === null) return formatTime(0, true);
-		return formatTime((endTime ?? performance.now()) - startTime, true);
+		return formatTime(getTime(), speedrun);
 	}
 
-	return { start, stop, reset, getElapsed };
+	return {
+		start,
+		stop,
+		reset,
+		getElapsed,
+	};
 }
 
 export { createTimer };
