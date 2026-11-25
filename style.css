@@ -32,8 +32,23 @@
     margin: 0;
 }
 
-html:not([data-page="home"]) #menu {
-    display: none;
+html {
+    &[data-speedrun="true"] {
+        * {
+            animation-duration: 0s !important;
+            animation-delay: 0s !important;
+            transition-duration: 0s !important;
+            transition-delay: 0s !important;
+        }
+
+        #grid .row.shake {
+            animation: shake 0.2s ease !important;
+        }
+    }
+
+    &:not([data-page="home"]) #menu {
+        display: none;
+    }
 }
 
 html,
@@ -308,7 +323,7 @@ textarea,
             }
 
             &:is(.correct, .present, .absent) {
-                background-color: var(--tile-color);
+                background: var(--tile-color);
             }
 
             /* &[data-key='ENTER'] {
