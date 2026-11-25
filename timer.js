@@ -57,13 +57,8 @@ function createTimer(displayElement = null, speedrun = false) {
 
 	function reset() {
 		stop();
-
 		startTime = null;
 		endTime = null;
-
-		if (displayElement) {
-			displayElement.textContent = speedrun ? "--.--" : "--:--";
-		}
 	}
 
 	function getElapsed() {
