@@ -1,20 +1,27 @@
 import { wordDataPromise } from "./data.js";
-import {  setKeyActive, initKeyboard, updateKeyboardKey, resetKeyboard } from "./keyboard.js";
+import { setKeyActive, initKeyboard, updateKeyboardKey, resetKeyboard } from "./keyboard.js";
 import { constructGrid, getCell, setCellActive, setCellState, resetGrid } from "./board.js";
 
-const { validSolutions, validGuesses, dailyWord } = await wordDataPromise;
 const time = document.getElementById("time");
 const grid = document.getElementById("grid");
 const keyboard = document.getElementById("keyboard");
+const menu = document.getElementById("menu");
+const dailyBtn = document.getElementById("daily")
+const casualBtn = document.getElementById("casual");
 const keyQueue = [];
 
 if (!grid || !keyboard) {
 	throw new Error("Could not find #grid or #keyboard.");
 }
 
+const validPages = new Set(["daily", "casual"])
 const states = ["correct", "present", "absent"];
 const symbols = { correct: "🟩", present: "🟨", absent: "⬛" };
 
+let validSolutions;
+let validGuesses;
+let dailyWord;
+let isReady = false;
 let isProcessingQueue = false;
 let currentCol = 0;
 let currentRow = 0;
@@ -35,7 +42,7 @@ function formatTime(time, ms = false) {
 	}`;
 }
 
- function stopTimer() {
+function stopTimer() {
 	if (intervalId === null) {
 		return;
 	}
@@ -44,7 +51,7 @@ function formatTime(time, ms = false) {
 	intervalId = null;
 }
 
- function startTimer() {
+function startTimer() {
 	if (intervalId !== null) {
 		return;
 	}
@@ -56,13 +63,13 @@ function formatTime(time, ms = false) {
 	}, 250);
 }
 
- function resetTimer() {
+function resetTimer() {
 	stopTimer();
 	hasStarted = false;
 	time.textContent = "--:--";
 }
 
- function getElapsed() {
+function getElapsed() {
 	return formatTime(performance.now() - startTime, true);
 }
 
@@ -139,14 +146,14 @@ function scoreGuess(guess, target) {
 }
 
 async function handleKey(key) {
-	if (isAnimating) return;
+	if (isAnimating || !isReady) return;
 	const keyF = key.toLowerCase();
 
 	if (/^[a-z]$/.test(keyF)) {
 		if (currentCol >= 5) return;
 		if (!hasStarted) {
 			hasStarted = true;
-			
+
 			startTimer();
 		}
 		typedWord += keyF;
@@ -209,6 +216,7 @@ async function handleKey(key) {
 }
 
 function enqueueKey(key) {
+	if(!isReady) return;
 	keyQueue.push(key);
 	processKeyQueue();
 }
@@ -278,8 +286,13 @@ async function newGame() {
 }
 
 function renderPage() {
-	const params = new URLSearchParams(window.location.search);
-	const mode = params.get("mode");
+	const page = location.search.slice(1).split("&", 1)[0];
+	
+	if(!validPages.has(page)) {
+		menu.classList.remove("hide")
+		return
+	}
+	menu.classList.add("hide")
 }
 
 function navigateTo(url) {
@@ -289,7 +302,6 @@ function navigateTo(url) {
 
 constructGrid();
 initKeyboard(enqueueKey, states);
-newGame();
 
 document.addEventListener("click", (e) => {
 	const link = e.target.closest("[data-link]");
@@ -301,5 +313,14 @@ document.addEventListener("click", (e) => {
 	}
 });
 
+dailyBtn.addEventListener("click", () => window.location.href = "?daily");
+casualBtn.addEventListener("click", () => (window.location.href = "?casual"));
+
 window.addEventListener("popstate", renderPage);
 renderPage();
+
+
+({ validSolutions, validGuesses, dailyWord } = await wordDataPromise);
+await newGame();
+isReady = true;
+
