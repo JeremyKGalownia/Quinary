@@ -117,7 +117,6 @@ async function handleKey(key) {
 
 function enqueueKey(key) {
 	if (!isReady) return;
-	alert(key);
 	keyQueue.push(key);
 	processKeyQueue();
 }
@@ -127,7 +126,9 @@ async function processKeyQueue() {
 	isProcessingQueue = true;
 	try {
 		while (keyQueue.length) {
-			await handleKey(keyQueue.shift());
+			const k = keyQueue.shift()
+			alert(k);
+			await handleKey(k);
 		}
 	} finally {
 		isProcessingQueue = false;
