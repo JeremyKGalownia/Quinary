@@ -170,11 +170,10 @@ async function initGame(wordData, mode = "casual") {
 	dailyWord = wordData.dailyWord;
 	gameMode = mode === "daily" ? "daily" : "casual";
 	timer = timer = createTimer(time, {
-		speedrun: document.documentElement.dataset.speedrun === "true",
+		speedrun: document.documentElement.dataset.speedrun === true,
 	});
 	initialized = true;
 
-	// constructGrid();
 	initKeyboard(enqueueKey);
 	await newGame();
 	isReady = true;
