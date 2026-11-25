@@ -10,9 +10,14 @@
 		<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
 		<meta name="apple-mobile-web-app-title" content="Winfinite" />
 		<script>
-			const url = location.search.slice(1).split("&", 1)[0];
+			const params = [...new URLSearchParams(location.search).keys()];
+			const url = params[0];
 			const page = ["daily", "casual", "settings"].find((page) => page === url) ?? "home";
+			const speedrun = params[1] === "speedrun";
 			document.documentElement.dataset.page = page;
+			if (speedrun) {
+				document.documentElement.dataset.speedrun = true;
+			}
 		</script>
 		<link rel="preload" href="./clear-sans/ClearSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href="./clear-sans/ClearSans-Medium.woff2" as="font" type="font/woff2" crossorigin />
@@ -32,7 +37,7 @@
 			<div class="game">
 				<div id="meta">
 					<span>Time: </span>
-					<span id="time">00:00</span>
+					<span id="time">-- --</span>
 				</div>
 				<div id="grid">
 					<div class="row">
@@ -105,7 +110,8 @@
 					<button class="key" data-key="L">L</button>
 				</div>
 				<div class="row">
-					<button class="key" data-key="ENTER">ENT</button> <!-- ⏎ -->
+					<button class="key" data-key="ENTER">ENT</button>
+					<!-- ⏎ -->
 					<button class="key" data-key="Z">Z</button>
 					<button class="key" data-key="X">X</button>
 					<button class="key" data-key="C">C</button>
@@ -113,7 +119,8 @@
 					<button class="key" data-key="B">B</button>
 					<button class="key" data-key="N">N</button>
 					<button class="key" data-key="M">M</button>
-					<button class="key" data-key="BACKSPACE">DEL</button> <!-- ⌫ -->
+					<button class="key" data-key="BACKSPACE">DEL</button>
+					<!-- ⌫ -->
 				</div>
 			</div>
 		</main>
