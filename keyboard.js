@@ -9,8 +9,6 @@ function initKeyboard(onKey) {
 	if (initialized) return;
 	initialized = true;
 
-	// constructKeyboard();
-
 	keyboard.addEventListener("pointerdown", (event) => {
 		const key = event.target.closest(".key");
 		if (key) onKey(key.dataset.key);
@@ -29,26 +27,6 @@ function initKeyboard(onKey) {
 		setKeyActive(event.key, false);
 	});
 }
-
-// function constructKeyboard() {
-// 	const rows = [[..."QWERTYUIOP"], [..."ASDFGHJKL"], ["ENTER", ..."ZXCVBNM", "BACKSPACE"]];
-
-// 	keyboard.innerHTML = rows
-// 		.map(
-// 			(row) =>
-// 				`<div class="row">${row
-// 					.map(
-// 						(key) =>
-// 							`<button class="key" data-key="${key}">${
-// 								key === "BACKSPACE" ? "⌫"
-// 								: key === "ENTER" ? "⏎"
-// 								: key
-// 							}</button>`,
-// 					)
-// 					.join("")}</div>`,
-// 		)
-// 		.join("");
-// }
 
 function setKeyActive(key, active) {
 	keyboard.querySelector(`[data-key="${key.toUpperCase()}"]`)?.classList.toggle("active", active);
