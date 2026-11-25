@@ -7,12 +7,16 @@ const casualBtn = document.getElementById("casual");
 const validPages = new Set(["daily", "casual"]);
 
 function getPage() {
-	return location.search.slice(1).split("&", 1)[0];
+	const url = location.search.slice(1).split("&", 1)[0];
+	return validPages.has(url) ? url : "home";
 }
 
 function renderPage() {
-	if (!menu) return;
-	menu.classList.toggle("hide", validPages.has(getPage()));
+	const page = getPage();
+	if (!validPages.has(page)) {
+		return;
+	}
+	document.documentElement.dataset.page = page;
 }
 
 function navigateTo(url) {
