@@ -73,12 +73,6 @@ function getElapsed() {
 	return formatTime(performance.now() - startTime, true);
 }
 
-function cssTimeToMs(value) {
-	const time = value.trim().split(",")[0];
-	const number = Number.parseFloat(time);
-	return Number.isNaN(number) ? 0 : number * (time.endsWith("ms") ? 1 : 1000);
-}
-
 function flipRow(guess, result, won = false) {
 	return new Promise((resolve) => {
 		isAnimating = true;
@@ -103,19 +97,20 @@ function flipRow(guess, result, won = false) {
 		}
 
 		lastCell.addEventListener("animationend", onAnimationEnd);
+		cells.forEach((cell, i) => {
+			const onAnimationStart = (event) => {
+				if (event.animationName !== "flip") return;
+				cell.removeEventListener("animationstart", onAnimationStart);
+				setTimeout(() => updateKeyboardKey(guess[i], result[i]), 250);
+			};
+			cell.addEventListener("animationstart", onAnimationStart);
+		});
 
 		if (won) row.classList.add("win");
 
 		activeCell?.classList.add("active-fading");
 		activeCell?.classList.remove("active");
 		row.classList.add("flip");
-
-		cells.forEach((cell, i) => {
-			const style = getComputedStyle(cell);
-			const delay = cssTimeToMs(style.animationDelay);
-			const duration = cssTimeToMs(style.animationDuration);
-			setTimeout(() => updateKeyboardKey(guess[i], result[i]), delay + duration / 2);
-		});
 	});
 }
 
@@ -247,7 +242,7 @@ async function newGame() {
 
 	if (coloredCells.length) {
 		grid.classList.add("resetting");
-		void grid.offsetWidth;
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
 		const cell = coloredCells[0];
 		const transition = new Promise((resolve) => {
