@@ -1,6 +1,6 @@
 # Winfinite
 
-Winfinite is a browser-based Wordle clone built with vanilla HTML, CSS, and JavaScript. The word lists sync weekly with the NYT Wordle list through a custom GitHub action not included here (for security reasons), so the words you play with are alwasy up-to-date!
+Winfinite is a browser-based Wordle clone built with vanilla HTML, CSS, and JavaScript. The word lists sync weekly with the NYT Wordle list through a custom GitHub action not included here (for security reasons), so the words you play with are always up-to-date!
 
 ## Play
 
@@ -14,5 +14,10 @@ The main website is the primary way to play. The SVG is an alternative entry poi
 
 - `index.html` — Main game entry point and HTML structure.
 - `style.css` — Layout, styling, and animations.
-- `script.js` — Game logic, word validation, and keyboard interaction.
+- `script.js` — Application initialization and page/menu navigation.
+- `game.js` — Game state, guess processing, validation, scoring, and game progression.
+- `board.js` — Grid construction, cell operations, row animations, and board resets.
+- `keyboard.js` — Physical/on-screen keyboard input listeners and keyboard rendering/state.
+- `timer.js` — Encapsulated timer implementation.
+- `data.js` — Word-list and daily-word retrieval/caching.
 - `index.svg` — Backup SVG wrapper that embeds the game interface and loads its stylesheet and script.

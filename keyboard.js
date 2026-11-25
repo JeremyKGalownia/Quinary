@@ -1,10 +1,15 @@
 const keyboard = document.getElementById("keyboard");
+const states = ["correct", "present", "absent"];
 const priority = { absent: 1, present: 2, correct: 3 };
-let states = [];
+let initialized = false;
 
-function initKeyboard(onKey, sstates) {
+function initKeyboard(onKey) {
+	if (!keyboard) throw new Error("Could not find #keyboard.");
+	if (typeof onKey !== "function") throw new TypeError("initKeyboard requires an onKey callback.");
+	if (initialized) return;
+	initialized = true;
+
 	constructKeyboard();
-	states = sstates;
 
 	keyboard.addEventListener("click", (event) => {
 		const key = event.target.closest(".key");
@@ -13,9 +18,7 @@ function initKeyboard(onKey, sstates) {
 
 	document.addEventListener("keydown", (event) => {
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-
 		const key = event.key;
-
 		if (!/^[a-z]$/i.test(key) && key !== "Backspace" && key !== "Enter") return;
 
 		setKeyActive(key, true);
@@ -53,18 +56,19 @@ function setKeyActive(key, active) {
 
 function resetKeyboard() {
 	keyboard.querySelectorAll(".key").forEach((key) => {
-		key.classList.remove(...states);
+		key.classList.remove(...states, "active");
 	});
 }
 
 function updateKeyboardKey(letter, state) {
 	const key = keyboard.querySelector(`[data-key="${letter.toUpperCase()}"]`);
-	if (!key) return;
-	const currentState = states.find((s) => key.classList.contains(s));
+	if (!key || !priority[state]) return;
+
+	const currentState = states.find((current) => key.classList.contains(current));
 	if (!currentState || priority[state] > priority[currentState]) {
 		key.classList.remove(...states);
 		key.classList.add(state);
 	}
 }
 
-export { resetKeyboard, updateKeyboardKey, setKeyActive, initKeyboard };
+export { initKeyboard, resetKeyboard, updateKeyboardKey };
