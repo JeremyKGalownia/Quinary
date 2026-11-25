@@ -21,14 +21,18 @@ function setCellState(col, row, state) {
 }
 
 function setCellActive(col, row) {
-	if (col >= 5 || row >= 6) return;
+	if (col >= 5 || row >= 6) {
+		return;
+	}
 	grid.querySelector(".cell.active")?.classList.remove("active");
 	setCellState(col, row, "active");
 }
 
 function shakeRow(rowIndex) {
 	const row = grid.children[rowIndex];
-	if (!row) return;
+	if (!row) {
+		return;
+	}
 
 	row.classList.remove("shake");
 	void row.offsetWidth;
@@ -54,7 +58,9 @@ function revealRow(rowIndex, { won = false, onTileFlip = () => {} } = {}) {
 		const pending = new Set(won ? ["flip", "bounce"] : ["flip"]);
 
 		function onAnimationEnd(event) {
-			if (event.target !== lastCell || !pending.delete(event.animationName)) return;
+			if (event.target !== lastCell || !pending.delete(event.animationName)) {
+				return;
+			}
 
 			if (!pending.size) {
 				lastCell.removeEventListener("animationend", onAnimationEnd);
@@ -65,7 +71,9 @@ function revealRow(rowIndex, { won = false, onTileFlip = () => {} } = {}) {
 		}
 
 		function onAnimationStart(event) {
-			if (event.animationName !== "flip") return;
+			if (event.animationName !== "flip") {
+				return;
+			}
 
 			const cell = event.currentTarget;
 			cell.removeEventListener("animationstart", onAnimationStart);
@@ -76,8 +84,11 @@ function revealRow(rowIndex, { won = false, onTileFlip = () => {} } = {}) {
 				.find((animation) => animation.animationName === "flip")
 				?.effect?.getComputedTiming().duration;
 
-			if (duration === 0) onTileFlip(index);
-			else setTimeout(() => onTileFlip(index), duration / 2);
+			if (duration === 0) {
+				onTileFlip(index);
+			} else {
+				setTimeout(() => onTileFlip(index), duration / 2);
+			}
 		}
 
 		lastCell.addEventListener("animationend", onAnimationEnd);
@@ -94,7 +105,9 @@ async function fadeCells() {
 	const cells = [...grid.querySelectorAll(".cell")];
 	const coloredCells = cells.filter((cell) => cell.matches(".correct, .present, .absent"));
 
-	if (!coloredCells.length) return;
+	if (!coloredCells.length) {
+		return;
+	}
 
 	grid.classList.add("resetting");
 	void grid.offsetWidth;
