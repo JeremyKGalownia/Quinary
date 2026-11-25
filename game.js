@@ -169,9 +169,7 @@ async function initGame(wordData, mode = "casual") {
 	validGuesses = wordData.validGuesses;
 	dailyWord = wordData.dailyWord;
 	gameMode = mode === "daily" ? "daily" : "casual";
-	timer = timer = createTimer(time, {
-		speedrun: document.documentElement.dataset.speedrun === true,
-	});
+	timer = timer = createTimer(time, document.documentElement.dataset.speedrun === "true");
 	initialized = true;
 
 	initKeyboard(enqueueKey);
