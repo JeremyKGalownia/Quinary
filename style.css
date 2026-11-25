@@ -172,6 +172,7 @@ textarea,
     justify-content: space-between;
     margin-bottom: 10px;
     color: var(--border-active);
+    font-size: clamp(1rem, 4cqi, 1.5rem);
 }
 
 #home {
@@ -339,11 +340,6 @@ textarea,
             &:is(.correct, .present, .absent) {
                 background: var(--tile-color);
             }
-
-            /* &[data-key='ENTER'] {
-                scale: -1 1;
-            } */
-
 
             &[data-key='ENTER'],
             &[data-key='BACKSPACE'] {
