@@ -32,6 +32,10 @@
     margin: 0;
 }
 
+html:not([data-page="home"]) #menu {
+    display: none;
+}
+
 html,
 body {
     width: 100%;
@@ -70,10 +74,7 @@ body {
         font-weight: 700;
         color: var(--tile-color);
     }
-
-    &.hide {
-        display: none;
-    }
+    
 }
 
 #daily {
