@@ -41,13 +41,21 @@
     return document.createElementNS(ns, tag, options);
   };
 
-  var script = document.createElementNS(ns, "script");
-  script.setAttribute("type", "module");
-  script.setAttribute("src", "./script.js");
-  script.onload = function () {
-    document.dispatchEvent(new Event("DOMContentLoaded"));
-  };
-  body.appendChild(script);
+  function loadApp() {
+    var script = document.createElementNS(ns, "script");
+    script.setAttribute("type", "module");
+    script.setAttribute("src", "./script.js");
+    script.onload = function () {
+      document.dispatchEvent(new Event("DOMContentLoaded"));
+    };
+    body.appendChild(script);
+  }
+
+  if (document.readyState === "complete") {
+    loadApp();
+  } else {
+    window.addEventListener("load", loadApp, { once: true });
+  }
 })();
   ]]></script>
 </svg>
