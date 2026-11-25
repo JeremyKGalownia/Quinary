@@ -11,7 +11,9 @@ function initKeyboard(onKey) {
 
 	keyboard.addEventListener("pointerdown", (event) => {
 		const key = event.target.closest(".key");
-		if (key) onKey(key.dataset.key);
+		if (key) {
+			onKey(key.dataset.key);
+		}
 	});
 
 	document.addEventListener("keydown", (event) => {
