@@ -117,6 +117,7 @@ async function handleKey(key) {
 
 function enqueueKey(key) {
 	if (!isReady) return;
+	alert(key);
 	keyQueue.push(key);
 	processKeyQueue();
 }
