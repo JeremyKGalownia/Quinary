@@ -44,6 +44,10 @@ html {
         #grid .row.shake {
             animation: shake 0.2s ease !important;
         }
+
+        #time ::before {
+            content: "--.--";
+        }
     }
 
     &:not([data-page="home"]) #menu {
@@ -150,6 +154,16 @@ textarea,
 
 #time {
     font-family: 'Roboto Mono', monospace;
+
+    ::before {
+        content: "--:--";
+    }
+
+    &:not(:empty) ::before {
+        content: "";
+    }
+
+
 }
 
 #meta {
