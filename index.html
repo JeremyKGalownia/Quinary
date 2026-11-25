@@ -9,8 +9,14 @@
 		<link rel="shortcut icon" href="/favicon/favicon.ico" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
 		<meta name="apple-mobile-web-app-title" content="Winfinite" />
+		<link rel="preload" href="./clear-sans/ClearSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="./clear-sans/ClearSans-Medium.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="manifest" href="/favicon/site.webmanifest" />
 		<link rel="stylesheet" href="./style.css" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+			rel="stylesheet"
+		/>
 	</head>
 	<body>
 		<header>
@@ -18,6 +24,10 @@
 			<span class="name">Winfinite</span>
 		</header>
 		<main>
+			<div id="menu">
+				<button id="daily">NYT Daily</button>
+				<button id="casual">Infinite</button>
+			</div>
 			<div class="game">
 				<div id="meta">
 					<span>Time: </span>
@@ -29,6 +39,6 @@
 			<div id="keyboard"></div>
 		</main>
 
-		<script src="./script.js" defer type="module"></script>
+		<script src="./script.js" type="module"></script>
 	</body>
 </html>
