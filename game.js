@@ -1,14 +1,5 @@
 import { initKeyboard, updateKeyboardKey, resetKeyboard } from "./keyboard.js";
-import {
-	constructGrid,
-	resetGrid,
-	getCell,
-	setCellState,
-	setCellActive,
-	shakeRow,
-	revealRow,
-	fadeCells,
-} from "./board.js";
+import { resetGrid, getCell, setCellState, setCellActive, shakeRow, revealRow, fadeCells } from "./board.js";
 import { createTimer } from "./timer.js";
 
 const time = document.getElementById("time");
@@ -181,7 +172,7 @@ async function initGame(wordData, mode = "casual") {
 	timer = createTimer(time);
 	initialized = true;
 
-	constructGrid();
+	// constructGrid();
 	initKeyboard(enqueueKey);
 	await newGame();
 	isReady = true;
