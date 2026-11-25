@@ -1,415 +1,433 @@
 @font-face {
-    font-family: 'Clear Sans';
-    src: url('./clear-sans/ClearSans-Regular.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
+	font-family: 'Clear Sans';
+	src: url('./clear-sans/ClearSans-Regular.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
 }
 
 @font-face {
-    font-family: 'Clear Sans';
-    src: url('./clear-sans/ClearSans-Medium.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
+	font-family: 'Clear Sans';
+	src: url('./clear-sans/ClearSans-Medium.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
 }
 
 :root {
-    --correct: #4e8349;
-    --present: #a5890c;
-    --absent: #444;
-    --border: #666;
-    --border-active: #999;
-    --txt: #eee;
-    --gap: 5px;
-    --bg: #000;
+	--correct: #4e8349;
+	--present: #a5890c;
+	--absent: #444;
+	--border: #666;
+	--border-active: #999;
+	--txt: #eee;
+	--gap: 5px;
+	--bg: #000;
 }
 
 * {
-    box-sizing: border-box;
-    font-family: 'Clear Sans';
-    padding: 0;
-    margin: 0;
+	box-sizing: border-box;
+	font-family: 'Clear Sans';
+	padding: 0;
+	margin: 0;
 }
 
 html,
 body {
-    width: 100%;
-    min-height: 100%;
-    background: var(--bg);
-    color: var(--txt);
-    overflow: hidden;
-    position: fixed;
-    touch-action: none;
+	width: 100%;
+	min-height: 100%;
+	background: var(--bg);
+	color: var(--txt);
+	overflow: hidden;
+	position: fixed;
+	touch-action: none;
 }
 
 body {
-    min-height: 100dvh;
-    display: flex;
-    align-items: center;
-    flex-direction: column;
+	min-height: 100dvh;
+	display: flex;
+	align-items: center;
+	flex-direction: column;
 }
 
 #menu {
-    position: absolute;
-    z-index: 10;
-    width: 100%;
-    height: 100%;
-    background: var(--bg);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 18px;
+	position: absolute;
+	z-index: 10;
+	width: 100%;
+	height: 100%;
+	background: var(--bg);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 18px;
 
-    button {
-        width: min(70%, 240px);
-        min-height: 52px;
-        padding: 12px 20px;
-        border-radius: 200px;
-        font-size: clamp(1rem, 2vw, 1.25rem);
-        font-weight: 700;
-        color: var(--tile-color);
-    }
+	button {
+		width: min(70%, 240px);
+		min-height: 52px;
+		padding: 12px 20px;
+		border-radius: 200px;
+		font-size: clamp(1rem, 2vw, 1.25rem);
+		font-weight: 700;
+		color: var(--tile-color);
+	}
 
-    &.hide {
-        display: none;
-    }
+	&.hide {
+		display: none;
+	}
 }
 
 #daily {
-    background: var(--correct);
+	background: var(--correct);
 }
 
 #casual {
-    background: var(--present);
+	background: var(--present);
 }
 
 main {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    justify-content: space-evenly;
-    width: 100%;
-    flex: 1;
-    position: relative;
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	justify-content: space-evenly;
+	width: 100%;
+	flex: 1;
+	position: relative;
 }
 
 header {
-    flex: 0 0 60px;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    position: relative;
-    border-bottom: 1px solid #242424;
-    width: 100%;
-    padding: 0 calc((100vw - min(90vw, 52dvh, 480px))/2);
+	flex: 0 0 60px;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	position: relative;
+	border-bottom: 1px solid #242424;
+	width: 100%;
+	padding: 0 calc((100vw - min(90vw, 52dvh, 480px)) / 2);
 
-    .name {
-        grid-column: 2;
-        grid-row: 1;
-        color: var(--txt);
-        font-weight: 700;
-        font-size: clamp(1.15rem, 4vh, 2rem);
-        letter-spacing: 0.04em;
-        white-space: nowrap;
-    }
+	.name {
+		grid-column: 2;
+		grid-row: 1;
+		color: var(--txt);
+		font-weight: 700;
+		font-size: clamp(1.15rem, 4vh, 2rem);
+		letter-spacing: 0.04em;
+		white-space: nowrap;
+	}
 }
 
-button, a {
-    touch-action: manipulation;
-    outline: none;
-    border: none;
-    -webkit-tap-highlight-color: transparent;
-    cursor: pointer;
+button,
+a {
+	outline: none;
+	border: none;
+	-webkit-tap-highlight-color: transparent;
+	cursor: pointer;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role='button'] {
+	touch-action: manipulation;
 }
 
 #time {
-    font-family: "Roboto Mono", monospace;
+	font-family: 'Roboto Mono', monospace;
 }
 
 #meta {
-    display: flex;
-    width: 100%;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    color: var(--border-active);
+	display: flex;
+	width: 100%;
+	justify-content: space-between;
+	margin-bottom: 10px;
+	color: var(--border-active);
 }
 
 #home {
-    grid-column: 1;
-    grid-row: 1;
-    position: relative;
-    justify-self: start;
-    display: grid;
-    place-content: center;
-    width: 45px;
-    height: 45px;
-    border-radius: 9px;
-    translate: -3px 0;
+	grid-column: 1;
+	grid-row: 1;
+	position: relative;
+	justify-self: start;
+	display: grid;
+	place-content: center;
+	width: 45px;
+	height: 45px;
+	border-radius: 9px;
+	translate: -3px 0;
 
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.15s ease;
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease,
+		transform 0.15s ease;
 
-    img {
-        height: 100%;
-        width: 100%;
-        aspect-ratio: 1;
-        object-fit: contain;
-    }
+	img {
+		height: 100%;
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: contain;
+	}
 
-    &:hover {
-        background: #202020;
-        border-color: #555;
-    }
+	&:hover {
+		background: #202020;
+		border-color: #555;
+	}
 
-    &:active {
-        transform: scale(0.92);
-    }
+	&:active {
+		transform: scale(0.92);
+	}
 
-    &:focus-visible {
-        outline: 2px solid var(--border-active);
-        outline-offset: 3px;
-    }
+	&:focus-visible {
+		outline: 2px solid var(--border-active);
+		outline-offset: 3px;
+	}
 }
 
 #grid,
 #keyboard {
-    --width: min(90vw, 52dvh, 480px);
-    width: var(--width);
+	--width: min(90vw, 52dvh, 480px);
+	width: var(--width);
 
-    .row {
-        display: flex;
-        gap: var(--gap);
-    }
+	.row {
+		display: flex;
+		gap: var(--gap);
+	}
 }
 
 .correct {
-    --tile-color: var(--correct);
+	--tile-color: var(--correct);
 }
 
 .present {
-    --tile-color: var(--present);
+	--tile-color: var(--present);
 }
 
 .absent {
-    --tile-color: var(--absent);
+	--tile-color: var(--absent);
 }
 
 #grid {
-    display: grid;
-    grid-template-rows: repeat(6, 1fr);
-    aspect-ratio: 5 / 6;
-    gap: var(--gap);
+	display: grid;
+	grid-template-rows: repeat(6, 1fr);
+	aspect-ratio: 5 / 6;
+	gap: var(--gap);
 
-    .row {
-        .cell {
-            --start-border: var(--border);
-            position: relative;
-            flex: 1;
-            display: grid;
-            place-content: center;
-            font-size: clamp(1rem, 7cqi, 2.5rem);
-            font-weight: 700;
-            border: 2px solid var(--border);
-            transition:
-                border-color 0.2s ease,
-                background-color 0.15s ease calc(((sibling-index() - 1) * 300ms) + 150ms);
+	.row {
+		.cell {
+			--start-border: var(--border);
+			position: relative;
+			flex: 1;
+			display: grid;
+			place-content: center;
+			font-size: clamp(1rem, 7cqi, 2.5rem);
+			font-weight: 700;
+			border: 2px solid var(--border);
+			transition:
+				border-color 0.2s ease,
+				background-color 0.15s ease calc(((sibling-index() - 1) * 300ms) + 150ms);
 
-            span {
-                user-select: none;
-                text-transform: uppercase;
-                animation: pop-in 0.15s ease;
-            }
+			span {
+				user-select: none;
+				text-transform: uppercase;
+				animation: pop-in 0.15s ease;
+			}
 
-            &.active-fading::after {
-                content: "";
-                position: absolute;
-                inset: -2px;
-                border: 2px solid var(--border-active);
-                pointer-events: none;
-                animation: fade-active-border 0.2s linear forwards;
-            }
+			&.active-fading::after {
+				content: '';
+				position: absolute;
+				inset: -2px;
+				border: 2px solid var(--border-active);
+				pointer-events: none;
+				animation: fade-active-border 0.2s linear forwards;
+			}
 
-            &.active {
-                --start-border: var(--border-active);
-                border-color: var(--border-active);
-            }
+			&.active {
+				--start-border: var(--border-active);
+				border-color: var(--border-active);
+			}
 
-            &:is(.correct, .present, .absent) {
-                border-color: var(--tile-color);
-                background-color: var(--tile-color);
-            }
-        }
+			&:is(.correct, .present, .absent) {
+				border-color: var(--tile-color);
+				background-color: var(--tile-color);
+			}
+		}
 
-        &.shake {
-            animation: shake 0.4s ease;
-        }
+		&.shake {
+			animation: shake 0.4s ease;
+		}
 
-        &.flip .cell {
-            transition: none;
-            animation: flip 0.5s ease calc((sibling-index() - 1) * 200ms) both;
-        }
+		&.flip .cell {
+			transition: none;
+			animation: flip 0.5s ease calc((sibling-index() - 1) * 200ms) both;
+		}
 
-        &.flip.win .cell {
-            z-index: 1;
-            animation:
-                flip 0.5s ease calc((sibling-index() - 1) * 200ms) both,
-                bounce 0.6s ease-in-out calc(((sibling-index()) * 75ms) + (sibling-count() * 200ms)) both;
-        }
-    }
+		&.flip.win .cell {
+			z-index: 1;
+			animation:
+				flip 0.5s ease calc((sibling-index() - 1) * 200ms) both,
+				bounce 0.6s ease-in-out calc(((sibling-index()) * 75ms) + (sibling-count() * 200ms)) both;
+		}
+	}
 
-    &.resetting .cell {
-        transition: background-color 300ms ease, border-color 300ms ease;
-        animation: none !important;
+	&.resetting .cell {
+		transition:
+			background-color 300ms ease,
+			border-color 300ms ease;
+		animation: none !important;
 
-        span {
-            color: #000;
-            transition: color 300ms ease;
-            animation: none !important;
-        }
-    }
+		span {
+			color: #000;
+			transition: color 300ms ease;
+			animation: none !important;
+		}
+	}
 }
 
 #keyboard {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap);
 
-    .row {
-        justify-content: center;
+	.row {
+		justify-content: center;
 
-        .key {
-            flex: 1;
-            user-select: none;
-            height: clamp(42px, 6dvh, 58px);
-            border: none;
-            border-radius: 4px;
-            background: var(--border);
-            font-weight: 500;
-            color: color-mix(in srgb, var(--txt) 70%, transparent);
-            font-size: clamp(0.65rem, 5cqi, 1.5rem);
+		.key {
+			flex: 1;
+			user-select: none;
+			height: clamp(42px, 6dvh, 58px);
+			border: none;
+			border-radius: 4px;
+			background: var(--border);
+			font-weight: 500;
+			color: color-mix(in srgb, var(--txt) 70%, transparent);
+			font-size: clamp(0.65rem, 5cqi, 1.5rem);
 
-            &.absent {
-                filter: brightness(70%);
-            }
+			&.absent {
+				filter: brightness(70%);
+			}
 
-            &:is(.correct, .present, .absent) {
-                background-color: var(--tile-color);
-            }
+			&:is(.correct, .present, .absent) {
+				background-color: var(--tile-color);
+			}
 
-            &[data-key="ENTER"] {
-                transform: scaleX(-1);
-            }
+			&[data-key='ENTER'] {
+				transform: scaleX(-1);
+			}
 
-            &[data-key="ENTER"],
-            &[data-key="BACKSPACE"] {
-                flex: 1.5;
-                font-size: clamp(0.55rem, 5cqi, 1.5rem);
-            }
-        }
-    }
+			&[data-key='ENTER'],
+			&[data-key='BACKSPACE'] {
+				flex: 1.5;
+				font-size: clamp(0.55rem, 5cqi, 1.5rem);
+			}
+		}
+	}
 }
 
-#keyboard .row .key, #menu button {
-    transition: 0.2s ease;
+#keyboard .row .key,
+#menu button {
+	transition: 0.2s ease;
 
-    &:active, &.active {
-        transform: scale(0.9);
-    }
+	&:active,
+	&.active {
+		transform: scale(0.9);
+	}
 }
 
 @media (orientation: landscape) {
-    header {
-        padding: 10px;
-    }
+	header {
+		padding: 10px;
+	}
 
-    #home {
-        translate: 0;
-    }
+	#home {
+		translate: 0;
+	}
 }
 
 @keyframes flip {
-    0% {
-        background-color: transparent;
-        border-color: var(--start-border);
-    }
+	0% {
+		background-color: transparent;
+		border-color: var(--start-border);
+	}
 
-    25% {
-        border-color: var(--border);
-    }
+	25% {
+		border-color: var(--border);
+	}
 
-    49% {
-        background-color: transparent;
-        border-color: var(--border);
-    }
+	49% {
+		background-color: transparent;
+		border-color: var(--border);
+	}
 
-    50% {
-        rotate: x 90deg;
-        background-color: var(--tile-color);
-        border-color: var(--tile-color);
-    }
+	50% {
+		rotate: x 90deg;
+		background-color: var(--tile-color);
+		border-color: var(--tile-color);
+	}
 
-    100% {
-        background-color: var(--tile-color);
-        border-color: var(--tile-color);
-    }
+	100% {
+		background-color: var(--tile-color);
+		border-color: var(--tile-color);
+	}
 }
 
 @keyframes pop-in {
-    0% {
-        transform: scale(0.9);
-    }
+	0% {
+		transform: scale(0.9);
+	}
 
-    50% {
-        transform: scale(1.1);
-    }
+	50% {
+		transform: scale(1.1);
+	}
 }
 
 @keyframes bounce {
-    20% {
-        translate: 0 0;
-    }
+	20% {
+		translate: 0 0;
+	}
 
-    40% {
-        translate: 0 -30px;
-    }
+	40% {
+		translate: 0 -30px;
+	}
 
-    55% {
-        translate: 0 20px;
-    }
+	55% {
+		translate: 0 20px;
+	}
 
-    75% {
-        translate: 0 -10px;
-    }
+	75% {
+		translate: 0 -10px;
+	}
 }
 
 @keyframes shake {
-    10%, 90% {
-        transform: translateX(-2px);
-    }
+	10%,
+	90% {
+		transform: translateX(-2px);
+	}
 
-    20%, 80% {
-        transform: translateX(3px);
-    }
+	20%,
+	80% {
+		transform: translateX(3px);
+	}
 
-    30%, 50%, 70% {
-        transform: translateX(-5px);
-    }
+	30%,
+	50%,
+	70% {
+		transform: translateX(-5px);
+	}
 
-    40%, 60% {
-        transform: translateX(5px);
-    }
+	40%,
+	60% {
+		transform: translateX(5px);
+	}
 }
 
 @keyframes fade-active-border {
-    from {
-        opacity: 1;
-    }
+	from {
+		opacity: 1;
+	}
 
-    to {
-        opacity: 0;
-    }
+	to {
+		opacity: 0;
+	}
 }
