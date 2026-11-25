@@ -1,25 +1,6 @@
 const grid = document.getElementById("grid");
 const states = ["correct", "present", "absent"];
 
-function constructGrid() {
-	if (!grid) throw new Error("Could not find #grid.");
-
-	const fragment = document.createDocumentFragment();
-	for (let r = 0; r < 6; r++) {
-		const row = document.createElement("div");
-		row.className = "row";
-		for (let c = 0; c < 5; c++) {
-			const cell = document.createElement("div");
-			cell.className = "cell";
-			cell.dataset.col = c;
-			cell.dataset.row = r;
-			row.appendChild(cell);
-		}
-		fragment.appendChild(row);
-	}
-	grid.replaceChildren(fragment);
-}
-
 function resetGrid() {
 	grid.querySelectorAll(".row").forEach((row) => {
 		row.classList.remove("flip", "win", "shake");
@@ -52,47 +33,55 @@ function shakeRow(rowIndex) {
 	row.classList.remove("shake");
 	void row.offsetWidth;
 	row.classList.add("shake");
-	row.addEventListener("animationend", (event) => {
-		if (event.target === row && event.animationName === "shake") {
-			row.classList.remove("shake");
-		}
-	}, { once: true });
+	row.addEventListener(
+		"animationend",
+		(event) => {
+			if (event.target === row && event.animationName === "shake") {
+				row.classList.remove("shake");
+			}
+		},
+		{ once: true },
+	);
 }
-
 function revealRow(rowIndex, { won = false, onTileFlip = () => {} } = {}) {
-	return new Promise((resolve) => {
-		const row = grid.children[rowIndex];
-		if (!row) {
-			resolve();
-			return;
-		}
+	const row = grid.children[rowIndex];
+	if (!row) return Promise.resolve();
 
+	return new Promise((resolve) => {
 		const cells = [...row.children];
 		const lastCell = cells[4];
 		const activeCell = row.querySelector(".cell.active");
 		const pending = new Set(won ? ["flip", "bounce"] : ["flip"]);
 
 		function onAnimationEnd(event) {
-			if (event.target !== lastCell || !pending.has(event.animationName)) return;
+			if (event.target !== lastCell || !pending.delete(event.animationName)) return;
 
-			pending.delete(event.animationName);
-			if (pending.size) return;
+			if (!pending.size) {
+				lastCell.removeEventListener("animationend", onAnimationEnd);
+				activeCell?.classList.remove("active-fading");
+				row.classList.remove("flip");
+				resolve();
+			}
+		}
 
-			lastCell.removeEventListener("animationend", onAnimationEnd);
-			activeCell?.classList.remove("active-fading");
-			row.classList.remove("flip");
-			resolve();
+		function onAnimationStart(event) {
+			if (event.animationName !== "flip") return;
+
+			const cell = event.currentTarget;
+			cell.removeEventListener("animationstart", onAnimationStart);
+
+			const index = cells.indexOf(cell);
+			const duration = cell
+				.getAnimations()
+				.find((animation) => animation.animationName === "flip")
+				?.effect?.getComputedTiming().duration;
+
+			if (duration === 0) onTileFlip(index);
+			else setTimeout(() => onTileFlip(index), duration / 2);
 		}
 
 		lastCell.addEventListener("animationend", onAnimationEnd);
-		cells.forEach((cell, i) => {
-			const onAnimationStart = (event) => {
-				if (event.animationName !== "flip") return;
-				cell.removeEventListener("animationstart", onAnimationStart);
-				setTimeout(() => onTileFlip(i), 250);
-			};
-			cell.addEventListener("animationstart", onAnimationStart);
-		});
+		cells.forEach((cell) => cell.addEventListener("animationstart", onAnimationStart));
 
 		if (won) row.classList.add("win");
 		activeCell?.classList.add("active-fading");
@@ -108,24 +97,20 @@ async function fadeCells() {
 	if (!coloredCells.length) return;
 
 	grid.classList.add("resetting");
-	await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-	const cell = coloredCells[0];
-	const transition = new Promise((resolve) => {
-		function onEnd(event) {
-			if (event.target !== cell || event.propertyName !== "background-color") return;
-			cell.removeEventListener("transitionend", onEnd);
-			resolve();
-		}
-		cell.addEventListener("transitionend", onEnd);
+	void grid.offsetWidth;
+	cells.forEach((cell) => {
+		cell.classList.remove(...states, "active", "active-fading");
 	});
 
-	cells.forEach((currentCell) => {
-		currentCell.classList.remove(...states, "active", "active-fading");
-	});
+	try {
+		const transitions = grid
+			.getAnimations({ subtree: true })
+			.filter((animation) => "transitionProperty" in animation);
 
-	await transition;
-	grid.classList.remove("resetting");
+		await Promise.all(transitions.map((animation) => animation.finished.catch(() => {})));
+	} finally {
+		grid.classList.remove("resetting");
+	}
 }
 
-export { constructGrid, resetGrid, getCell, setCellState, setCellActive, shakeRow, revealRow, fadeCells };
+export { resetGrid, getCell, setCellState, setCellActive, shakeRow, revealRow, fadeCells };
