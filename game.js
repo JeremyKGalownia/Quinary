@@ -25,12 +25,12 @@ let currentCol = 0;
 let currentRow = 0;
 let targetWord = "";
 let typedWord = "";
-let guesses = [];
 let isAnimating = false;
 let hasStarted = false;
 let gameMode;
 let gameStatus;
 let initialized = false;
+let guessData = [];
 const idleWaiters = [];
 
 function getDailyDate() {
@@ -54,7 +54,7 @@ function saveGame() {
 	const saved = {
 		date: gameMode === "daily" ? getDailyDate() : undefined,
 		target: targetWord,
-		guesses,
+		guessData: [...guessData],
 		currentGuess: typedWord,
 		elapsedMs: timer.getTimeMs(),
 		status: gameStatus,
@@ -69,6 +69,48 @@ function clearSavedGame() {
 	try {
 		localStorage.removeItem(`${gameMode}_progress`);
 	} catch {}
+}
+
+function readGameHistory() {
+	try {
+		const history = JSON.parse(localStorage.getItem("game_history"));
+
+		return {
+			daily: Array.isArray(history?.daily) ? history.daily : [],
+			infinite: Array.isArray(history?.infinite) ? history.infinite : [],
+		};
+	} catch {
+		return { daily: [], infinite: [] };
+	}
+}
+
+function recordGame() {
+	const history = readGameHistory();
+	const date = getDailyDate();
+
+	const record = {
+		date,
+		target: targetWord,
+		guessData: [...guessData],
+		elapsedMs: timer.getTimeMs(),
+		status: gameStatus,
+		completedAt: new Date().toISOString(),
+	};
+
+	if (gameMode === "daily") {
+		const index = history.daily.findIndex((game) => game.date === date);
+
+		if (index === -1) history.daily.push(record);
+		else history.daily[index] = record;
+	} else {
+		history.infinite.push(record);
+	}
+
+	try {
+		localStorage.setItem("game_history", JSON.stringify(history));
+	} catch (error) {
+		console.error("Failed to save game history:", error);
+	}
 }
 
 function scoreGuess(guess, target) {
@@ -99,16 +141,21 @@ function scoreGuess(guess, target) {
 
 function restoreGame(savedGame) {
 	targetWord = savedGame.target;
-	guesses = [...savedGame.guesses];
+
+	guessData =
+		Array.isArray(savedGame.guessData) ?
+			savedGame.guessData.map((entry) => (typeof entry === "string" ? { word: entry, elapsedMs: 0 } : entry))
+		:	(savedGame.guesses ?? []).map((word) => ({ word, elapsedMs: 0 }));
+
 	currentRow = 0;
 	currentCol = 0;
-	typedWord = "";
+	typedWord = savedGame.currentGuess ?? "";
 	gameStatus = savedGame.status;
-	hasStarted = savedGame.elapsedMs > 0 || guesses.length > 0 || savedGame.currentGuess.length > 0;
+	hasStarted = savedGame.elapsedMs > 0 || guessData.length > 0 || typedWord.length > 0;
 
 	if (hasStarted) timer.setTimeMs(savedGame.elapsedMs);
 
-	for (const guess of guesses) {
+	for (const { word: guess } of guessData) {
 		const result = scoreGuess(guess, targetWord);
 		for (let col = 0; col < 5; col++) {
 			setCellLetter(col, currentRow, guess[col], false);
@@ -118,7 +165,6 @@ function restoreGame(savedGame) {
 		currentRow++;
 	}
 
-	typedWord = savedGame.currentGuess;
 	for (let col = 0; col < typedWord.length; col++) {
 		setCellLetter(col, currentRow, typedWord[col], false);
 	}
@@ -173,8 +219,9 @@ async function handleKey(key) {
 	const won = guess === targetWord;
 	const result = scoreGuess(guess, targetWord);
 
+	guessData.push({ word: guess, elapsedMs: timer.getTimeMs() });
+
 	for (let i = 0; i < 5; i++) setCellState(i, rowIndex, result[i]);
-	guesses.push(guess);
 	typedWord = "";
 	currentCol = 0;
 	currentRow++;
@@ -182,6 +229,8 @@ async function handleKey(key) {
 	if (won || currentRow === 6) {
 		gameStatus = won ? "won" : "lost";
 		timer.stop();
+		recordGame();
+
 		if (gameMode === "daily") saveGame();
 		else clearSavedGame();
 	} else {
@@ -238,6 +287,7 @@ async function reset(animate = true) {
 	keyQueue.length = 0;
 	isAnimating = true;
 	timer?.reset();
+	guessData = [];
 
 	resetKeyboard();
 	if (animate) await fadeCells();
@@ -246,7 +296,6 @@ async function reset(animate = true) {
 	currentCol = 0;
 	currentRow = 0;
 	typedWord = "";
-	guesses = [];
 	gameStatus = "playing";
 }
 
