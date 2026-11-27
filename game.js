@@ -40,7 +40,7 @@ function getDailyDate() {
 function readSavedGame() {
 	try {
 		const saved = JSON.parse(localStorage.getItem(`${gameMode}_progress`));
-		if (!saved || saved.status === "won" || (gameMode === "daily" && saved.date !== getDailyDate())) return null;
+		if (!saved || (gameMode === "daily" && saved.date !== getDailyDate())) return null;
 		return saved;
 	} catch {
 		return null;
