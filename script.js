@@ -6,23 +6,23 @@ const validPages = ["daily", "infinite"];
 let navigating = false;
 
 function getRoute(href) {
-    const url = new URL(href, location.href);
-    const page = validPages.find((page) => url.searchParams.has(page)) ?? "home";
-    let speedrun = localStorage.getItem("speedrun") === "true";
+	const url = new URL(href, location.href);
+	const page = validPages.find((page) => url.searchParams.has(page)) ?? "home";
 
-    if (url.searchParams.has("speedrun")) {
-        speedrun = true;
-        localStorage.setItem("speedrun", "true");
-    } else if (url.searchParams.has("nospeedrun")) {
-        speedrun = false;
-        localStorage.setItem("speedrun", "false");
-    }
+	let speedrun = localStorage.getItem("speedrun") === "true";
 
-    return {
-        url,
-        page,
-        speedrun: page !== "home" && speedrun,
-    };
+	if (url.searchParams.has("speedrun")) {
+		speedrun = true;
+		localStorage.setItem("speedrun", "true");
+	} else if (url.searchParams.has("nospeedrun")) {
+		speedrun = false;
+		localStorage.setItem("speedrun", "false");
+	}
+
+	speedrun = page !== "home" && speedrun;
+	url.search = page === "home" ? "" : `?${page}${speedrun ? "&speedrun" : ""}`;
+
+	return { url, page, speedrun };
 }
 
 function setSpeedrun(enabled) {
@@ -82,6 +82,9 @@ document.addEventListener("click", (event) => {
 window.addEventListener("popstate", () => navigate(location.href, false));
 
 const initialRoute = getRoute(location.href);
+if (initialRoute.url.href !== location.href) {
+	history.replaceState(history.state, "", initialRoute.url);
+}
 root.dataset.page = initialRoute.page;
 root.dataset.ready = "false";
 setSpeedrun(initialRoute.speedrun);
