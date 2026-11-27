@@ -48,7 +48,7 @@ function readSavedGame() {
 }
 
 function saveGame() {
-	if (!targetWord || gameStatus === "won") return;
+	if (!targetWord) return;
 	if (gameMode === "infinite" && (!hasStarted || gameStatus !== "playing")) return;
 
 	const saved = {
@@ -182,8 +182,8 @@ async function handleKey(key) {
 	if (won || currentRow === 6) {
 		gameStatus = won ? "won" : "lost";
 		timer.stop();
-		if (won || gameMode === "infinite") clearSavedGame();
-		else saveGame();
+		if (gameMode === "daily") saveGame();
+		else clearSavedGame();
 	} else {
 		saveGame();
 	}
