@@ -6,12 +6,23 @@ const validPages = ["daily", "infinite"];
 let navigating = false;
 
 function getRoute(href) {
-	const url = new URL(href, location.href);
-	return {
-		url,
-		page: validPages.find((page) => url.searchParams.has(page)) ?? "home",
-		speedrun: url.searchParams.has("speedrun"),
-	};
+    const url = new URL(href, location.href);
+    const page = validPages.find((page) => url.searchParams.has(page)) ?? "home";
+    let speedrun = localStorage.getItem("speedrun") === "true";
+
+    if (url.searchParams.has("speedrun")) {
+        speedrun = true;
+        localStorage.setItem("speedrun", "true");
+    } else if (url.searchParams.has("nospeedrun")) {
+        speedrun = false;
+        localStorage.setItem("speedrun", "false");
+    }
+
+    return {
+        url,
+        page,
+        speedrun: page !== "home" && speedrun,
+    };
 }
 
 function setSpeedrun(enabled) {
