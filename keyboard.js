@@ -17,7 +17,7 @@ function initKeyboard(onKey) {
 	});
 
 	document.addEventListener("keydown", (event) => {
-		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+		if (event.ctrlKey || event.metaKey || event.altKey) return;
 		const key = event.key;
 		if (!/^[a-z]$/i.test(key) && key !== "Backspace" && key !== "Enter") return;
 
@@ -25,9 +25,7 @@ function initKeyboard(onKey) {
 		onKey(key);
 	});
 
-	document.addEventListener("keyup", (event) => {
-		setKeyActive(event.key, false);
-	});
+	document.addEventListener("keyup", (event) => setKeyActive(event.key, false));
 }
 
 function setKeyActive(key, active) {
@@ -35,14 +33,27 @@ function setKeyActive(key, active) {
 }
 
 function resetKeyboard() {
+	keyboard.classList.add("restoring");
 	keyboard.querySelectorAll(".key").forEach((key) => {
-		key.classList.remove(...states, "active");
+		key.classList.remove(...states, "active", "no-animation");
 	});
 }
 
-function updateKeyboardKey(letter, state) {
+function finishRestore() {
+	return new Promise((resolve) => {
+		requestAnimationFrame(() =>
+			requestAnimationFrame(() => {
+				keyboard.classList.remove("restoring"); // pain in th ass, double req anim for full repaint frame
+				resolve();
+			}),
+		);
+	});
+}
+
+function updateKeyboardKey(letter, state, animate = true) {
 	const key = keyboard.querySelector(`[data-key="${letter.toUpperCase()}"]`);
 	if (!key || !priority[state]) return;
+	key.classList.toggle("no-animation", !animate);
 
 	const currentState = states.find((current) => key.classList.contains(current));
 	if (!currentState || priority[state] > priority[currentState]) {
@@ -51,4 +62,4 @@ function updateKeyboardKey(letter, state) {
 	}
 }
 
-export { initKeyboard, resetKeyboard, updateKeyboardKey };
+export { initKeyboard, resetKeyboard, finishRestore, updateKeyboardKey };

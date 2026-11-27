@@ -2,6 +2,7 @@ const grid = document.getElementById("grid");
 const states = ["correct", "present", "absent"];
 
 function resetGrid() {
+	grid.classList.add("restoring");
 	grid.querySelectorAll(".row").forEach((row) => {
 		row.classList.remove("flip", "win", "shake");
 
@@ -12,6 +13,25 @@ function resetGrid() {
 	});
 }
 
+function finishRestore() {
+	return new Promise((resolve) => {
+		requestAnimationFrame(() => requestAnimationFrame(() => {
+			grid.classList.remove("restoring");
+			resolve();
+		}));
+	});
+}
+
+function setCellLetter(col, row, letter, animate = true) {
+	const cell = getCell(col, row);
+	if (!cell) return;
+	cell.classList.toggle("no-animation", !animate);
+
+	const span = document.createElement("span");
+	span.textContent = letter;
+	cell.replaceChildren(span);
+}
+
 function getCell(col, row) {
 	return grid.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
 }
@@ -20,32 +40,31 @@ function setCellState(col, row, state) {
 	getCell(col, row)?.classList.add(state);
 }
 
-function setCellActive(col, row) {
+function setCellActive(col, row, animate = true) {
 	if (col >= 5 || row >= 6) {
 		return;
 	}
 	grid.querySelector(".cell.active")?.classList.remove("active");
-	setCellState(col, row, "active");
+	const cell = getCell(col, row);
+	if (!cell) return;
+	cell.classList.toggle("no-animation", !animate);
+	cell.classList.add("active");
 }
 
 function shakeRow(rowIndex) {
 	const row = grid.children[rowIndex];
-	if (!row) {
-		return;
-	}
+	if (!row) return Promise.resolve();
 
-	row.classList.remove("shake");
-	void row.offsetWidth;
-	row.classList.add("shake");
-	row.addEventListener(
-		"animationend",
-		(event) => {
-			if (event.target === row && event.animationName === "shake") {
-				row.classList.remove("shake");
-			}
-		},
-		{ once: true },
-	);
+	return new Promise((resolve) => {
+		row.classList.remove("shake");
+		void row.offsetWidth;
+		row.classList.add("shake");
+		row.addEventListener("animationend", (event) => {
+			if (event.target !== row || event.animationName !== "shake") return;
+			row.classList.remove("shake");
+			resolve();
+		}, { once: true });
+	});
 }
 function revealRow(rowIndex, { won = false, onTileFlip = () => {} } = {}) {
 	const row = grid.children[rowIndex];
@@ -53,6 +72,7 @@ function revealRow(rowIndex, { won = false, onTileFlip = () => {} } = {}) {
 
 	return new Promise((resolve) => {
 		const cells = [...row.children];
+		cells.forEach((cell) => cell.classList.remove("no-animation"));
 		const lastCell = cells[4];
 		const activeCell = row.querySelector(".cell.active");
 		const pending = new Set(won ? ["flip", "bounce"] : ["flip"]);
@@ -126,4 +146,4 @@ async function fadeCells() {
 	}
 }
 
-export { resetGrid, getCell, setCellState, setCellActive, shakeRow, revealRow, fadeCells };
+export { resetGrid, finishRestore, getCell, setCellLetter, setCellState, setCellActive, shakeRow, revealRow, fadeCells };

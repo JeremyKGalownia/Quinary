@@ -1,53 +1,84 @@
 import { wordDataPromise } from "./data.js";
-import { initGame } from "./game.js";
+import { initGame, pauseGame } from "./game.js";
 
-const menu = document.getElementById("menu");
-const dailyBtn = document.getElementById("daily");
-const casualBtn = document.getElementById("casual");
-const validPages = new Set(["daily", "casual"]);
+const root = document.documentElement;
+const validPages = ["daily", "infinite"];
+let navigating = false;
 
-function getPage() {
-	const url = location.search.slice(1).split("&", 1)[0];
-	return validPages.has(url) ? url : "home";
+function getRoute(href) {
+	const url = new URL(href, location.href);
+	return {
+		url,
+		page: validPages.find((page) => url.searchParams.has(page)) ?? "home",
+		speedrun: url.searchParams.has("speedrun"),
+	};
 }
 
-function renderPage() {
-	const page = getPage();
-	if (!validPages.has(page)) {
+function setSpeedrun(enabled) {
+	if (enabled) root.dataset.speedrun = "true";
+	else delete root.dataset.speedrun;
+}
+
+async function navigate(href, updateHistory = true) {
+	if (navigating) return;
+	const route = getRoute(href);
+	const sameRoute = route.page === root.dataset.page &&
+		route.speedrun === (root.dataset.speedrun === "true");
+
+	if (sameRoute) {
+		if (updateHistory && route.url.href !== location.href) history.pushState({}, "", route.url);
 		return;
 	}
-	document.documentElement.dataset.page = page;
+
+	navigating = true;
+	root.dataset.navigating = "true";
+	root.dataset.ready = "false";
+	root.dataset.page = route.page;
+
+	if (updateHistory) history.pushState({}, "", route.url);
+	await pauseGame();
+
+	setSpeedrun(route.speedrun);
+	if (route.page !== "home") {
+		const wordData = await wordDataPromise;
+		await initGame(wordData, route.page, route.speedrun);
+	}
+
+	root.dataset.ready = "true";
+	root.dataset.navigating = "false";
+	navigating = false;
 }
-
-function navigateTo(url) {
-	history.pushState({}, "", url);
-	renderPage();
-}
-
-dailyBtn.addEventListener("click", () => {
-	window.location.href = "?daily";
-});
-
-casualBtn.addEventListener("click", () => {
-	window.location.href = "?casual";
-});
 
 document.addEventListener("click", (event) => {
-	const link = event.target.closest?.("[data-link]");
-	if (!link) return;
+	const link = event.target.closest?.("a[data-link]");
+	if (
+		!link ||
+		event.button !== 0 ||
+		event.ctrlKey ||
+		event.metaKey ||
+		event.shiftKey ||
+		event.altKey ||
+		link.hasAttribute("download") ||
+		(link.target && link.target !== "_self")
+	) return;
 
+	const destination = new URL(link.href);
+	if (destination.origin !== location.origin) return;
 	event.preventDefault();
-	navigateTo(link.getAttribute("href"));
+	navigate(destination.href);
 });
 
-window.addEventListener("popstate", renderPage);
-renderPage();
+window.addEventListener("popstate", () => navigate(location.href, false));
 
-try {
-	const wordData = await wordDataPromise;
-	const mode = getPage() === "daily" ? "daily" : "casual";
-	await initGame(wordData, mode);
-} catch (error) {
-	console.error("Could not initialize the game:", error);
-	if (menu) menu.classList.remove("hide");
+const initialRoute = getRoute(location.href);
+root.dataset.page = initialRoute.page;
+root.dataset.ready = "false";
+setSpeedrun(initialRoute.speedrun);
+
+if (initialRoute.page !== "home") {
+	wordDataPromise.then((wordData) =>
+		initGame(wordData, initialRoute.page, initialRoute.speedrun)
+	).then(() => {
+		root.dataset.ready = "true";
+	});
 }

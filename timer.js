@@ -15,19 +15,26 @@ function formatTime(time, speedrun = false) {
 	return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-function createTimer(displayElement = null, speedrun = false) {
+function createTimer(displayElement = null, speedrun = false, onUpdate = null) {
 	let startTime = null;
 	let endTime = null;
+	let speedrunMode = speedrun;
 	let intervalId = null;
+
+	function setTimeMs(ms) {
+		startTime = performance.now() - ms;
+	}
 
 	function getTime() {
 		if (startTime === null) return 0;
 		return (endTime ?? performance.now()) - startTime;
 	}
 
-	function updateDisplay() {
-		if (!displayElement || startTime === null) return;
-		displayElement.textContent = formatTime(getTime(), speedrun);
+	function updateDisplay(save = false) {
+		if (displayElement) {
+			displayElement.textContent = startTime === null ? "" : formatTime(getTime(), speedrunMode);
+		}
+		if (save) onUpdate?.();
 	}
 
 	function start() {
@@ -40,7 +47,7 @@ function createTimer(displayElement = null, speedrun = false) {
 		endTime = null;
 
 		updateDisplay();
-		intervalId = setInterval(updateDisplay, speedrun ? 10 : 250);
+		intervalId = setInterval(() => updateDisplay(true), speedrunMode ? 10 : 250);
 	}
 
 	function stop() {
@@ -59,17 +66,34 @@ function createTimer(displayElement = null, speedrun = false) {
 		stop();
 		startTime = null;
 		endTime = null;
+		updateDisplay();
+	}
+
+	function getTimeMs() {
+		return getTime();
+	}
+
+	function setSpeedrun(value) {
+		if (speedrunMode === value) return;
+		const running = intervalId !== null;
+		if (running) stop();
+		speedrunMode = value;
+		updateDisplay();
+		if (running) start();
 	}
 
 	function getElapsed() {
-		return formatTime(getTime(), speedrun);
+		return formatTime(getTime(), speedrunMode);
 	}
 
 	return {
+		setTimeMs,
 		start,
 		stop,
 		reset,
 		getElapsed,
+		getTimeMs,
+		setSpeedrun,
 	};
 }
 

@@ -1,9 +1,18 @@
-import { initKeyboard, updateKeyboardKey, resetKeyboard } from "./keyboard.js";
-import { resetGrid, getCell, setCellState, setCellActive, shakeRow, revealRow, fadeCells } from "./board.js";
+import { initKeyboard, updateKeyboardKey, resetKeyboard, finishRestore as finishKeyboardRestore } from "./keyboard.js";
+import {
+	resetGrid,
+	finishRestore,
+	getCell,
+	setCellLetter,
+	setCellState,
+	setCellActive,
+	shakeRow,
+	revealRow,
+	fadeCells,
+} from "./board.js";
 import { createTimer } from "./timer.js";
 
 const time = document.getElementById("time");
-const symbols = { correct: "🟩", present: "🟨", absent: "⬛" };
 const keyQueue = [];
 
 let validSolutions;
@@ -16,11 +25,51 @@ let currentCol = 0;
 let currentRow = 0;
 let targetWord = "";
 let typedWord = "";
-let pattern = "";
+let guesses = [];
 let isAnimating = false;
 let hasStarted = false;
-let gameMode = "casual";
+let gameMode;
+let gameStatus;
 let initialized = false;
+const idleWaiters = [];
+
+function getDailyDate() {
+	return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+}
+
+function readSavedGame() {
+	try {
+		const saved = JSON.parse(localStorage.getItem(`${gameMode}_progress`));
+		if (!saved || saved.status === "won" || (gameMode === "daily" && saved.date !== getDailyDate())) return null;
+		return saved;
+	} catch {
+		return null;
+	}
+}
+
+function saveGame() {
+	if (!targetWord || gameStatus === "won") return;
+	if (gameMode === "infinite" && (!hasStarted || gameStatus !== "playing")) return;
+
+	const saved = {
+		date: gameMode === "daily" ? getDailyDate() : undefined,
+		target: targetWord,
+		guesses,
+		currentGuess: typedWord,
+		elapsedMs: timer.getTimeMs(),
+		status: gameStatus,
+	};
+
+	try {
+		localStorage.setItem(`${gameMode}_progress`, JSON.stringify(saved));
+	} catch {}
+}
+
+function clearSavedGame() {
+	try {
+		localStorage.removeItem(`${gameMode}_progress`);
+	} catch {}
+}
 
 function scoreGuess(guess, target) {
 	const remaining = Object.create(null);
@@ -48,8 +97,43 @@ function scoreGuess(guess, target) {
 	return result;
 }
 
+function restoreGame(savedGame) {
+	targetWord = savedGame.target;
+	guesses = [...savedGame.guesses];
+	currentRow = 0;
+	currentCol = 0;
+	typedWord = "";
+	gameStatus = savedGame.status;
+	hasStarted = savedGame.elapsedMs > 0 || guesses.length > 0 || savedGame.currentGuess.length > 0;
+
+	if (hasStarted) timer.setTimeMs(savedGame.elapsedMs);
+
+	for (const guess of guesses) {
+		const result = scoreGuess(guess, targetWord);
+		for (let col = 0; col < 5; col++) {
+			setCellLetter(col, currentRow, guess[col], false);
+			setCellState(col, currentRow, result[col]);
+			updateKeyboardKey(guess[col], result[col], false);
+		}
+		currentRow++;
+	}
+
+	typedWord = savedGame.currentGuess;
+	for (let col = 0; col < typedWord.length; col++) {
+		setCellLetter(col, currentRow, typedWord[col], false);
+	}
+	currentCol = typedWord.length;
+
+	if (gameStatus === "playing") {
+		setCellActive(currentCol, currentRow, false);
+		if (hasStarted) timer.start();
+	} else {
+		timer.stop();
+	}
+}
+
 async function handleKey(key) {
-	if (isAnimating || !isReady) return;
+	if (isAnimating || !isReady || gameStatus !== "playing") return;
 	const keyF = String(key).toLowerCase();
 
 	if (/^[a-z]$/.test(keyF)) {
@@ -60,10 +144,9 @@ async function handleKey(key) {
 		}
 
 		typedWord += keyF;
-		const span = document.createElement("span");
-		span.textContent = keyF;
-		getCell(currentCol, currentRow).appendChild(span);
+		setCellLetter(currentCol, currentRow, keyF);
 		setCellActive(++currentCol, currentRow);
+		saveGame();
 		return;
 	}
 
@@ -72,42 +155,50 @@ async function handleKey(key) {
 		typedWord = typedWord.slice(0, -1);
 		getCell(--currentCol, currentRow).querySelector("span")?.remove();
 		setCellActive(currentCol, currentRow);
+		saveGame();
 		return;
 	}
 
 	if (keyF !== "enter" || typedWord.length !== 5) return;
-
 	if (!validGuesses.has(typedWord)) {
-		shakeRow(currentRow);
+		keyQueue.length = 0;
+		isAnimating = true;
+		await shakeRow(currentRow);
+		isAnimating = false;
 		return;
 	}
 
 	const guess = typedWord;
+	const rowIndex = currentRow;
 	const won = guess === targetWord;
 	const result = scoreGuess(guess, targetWord);
 
-	for (let i = 0; i < 5; i++) {
-		setCellState(i, currentRow, result[i]);
-		pattern += symbols[result[i]];
-	}
-
-	if (won) timer.stop();
-
-	isAnimating = true;
-	await revealRow(currentRow, { won, onTileFlip: (i) => updateKeyboardKey(guess[i], result[i]) });
-	isAnimating = false;
-
-	if (won) {
-		alert(`Time: ${timer.getElapsed()}`);
-	}
-
-	keyQueue.length = 0;
-	currentCol = 0;
+	for (let i = 0; i < 5; i++) setCellState(i, rowIndex, result[i]);
+	guesses.push(guess);
 	typedWord = "";
+	currentCol = 0;
 	currentRow++;
 
 	if (won || currentRow === 6) {
-		if (!won) alert(`The word was ${targetWord}\nTime: ${timer.getElapsed()}`);
+		gameStatus = won ? "won" : "lost";
+		timer.stop();
+		if (won || gameMode === "infinite") clearSavedGame();
+		else saveGame();
+	} else {
+		saveGame();
+	}
+
+	keyQueue.length = 0;
+	isAnimating = true;
+	await revealRow(rowIndex, { won, onTileFlip: (i) => updateKeyboardKey(guess[i], result[i]) });
+	isAnimating = false;
+
+	if (gameStatus !== "playing") {
+		if (won) alert(`Time: ${timer.getElapsed()}`);
+		else alert(`The word was ${targetWord}\nTime: ${timer.getElapsed()}`);
+
+		if (gameMode === "daily") return;
+		clearSavedGame();
 		await newGame();
 		return;
 	}
@@ -116,7 +207,15 @@ async function handleKey(key) {
 }
 
 function enqueueKey(key) {
-	if (!isReady) return;
+	const root = document.documentElement;
+	if (
+		!isReady ||
+		isAnimating ||
+		root.dataset.ready === "false" ||
+		root.dataset.navigating === "true" ||
+		gameStatus !== "playing"
+	)
+		return;
 	keyQueue.push(key);
 	processKeyQueue();
 }
@@ -125,56 +224,89 @@ async function processKeyQueue() {
 	if (isProcessingQueue) return;
 	isProcessingQueue = true;
 	try {
-		while (keyQueue.length) {
-			await handleKey(keyQueue.shift());
-		}
+		while (keyQueue.length) await handleKey(keyQueue.shift());
 	} finally {
 		isProcessingQueue = false;
 		if (keyQueue.length) processKeyQueue();
+		else idleWaiters.splice(0).forEach((resolve) => resolve());
 	}
 }
 
-async function newGame() {
+async function reset(animate = true) {
+	isReady = false;
 	hasStarted = false;
 	keyQueue.length = 0;
 	isAnimating = true;
-
-	timer.reset();
+	timer?.reset();
 
 	resetKeyboard();
-	await fadeCells();
+	if (animate) await fadeCells();
 	resetGrid();
 
 	currentCol = 0;
 	currentRow = 0;
-	pattern = "";
 	typedWord = "";
+	guesses = [];
+	gameStatus = "playing";
+}
+
+async function newGame(animateReset = true) {
+	await reset(animateReset);
+
+	const saved = readSavedGame();
+	if (saved && (gameMode === "daily" || saved.status === "playing")) {
+		restoreGame(saved);
+		await Promise.all([finishRestore(), finishKeyboardRestore()]);
+		isAnimating = false;
+		isReady = true;
+		return;
+	}
+	if (saved) clearSavedGame();
 
 	targetWord =
 		gameMode === "daily" && dailyWord?.length === 5 ?
-			dailyWord.toLowerCase()
-		:	validSolutions[Math.floor(Math.random() * validSolutions.length)].toLowerCase();
+			dailyWord
+		:	validSolutions[Math.floor(Math.random() * validSolutions.length)];
+	if (!/^[a-z]{5}$/.test(targetWord)) throw new Error("Unable to get valid word");
 
-	setCellActive(currentCol, currentRow);
+	gameStatus = "playing";
+	setCellActive(currentCol, currentRow, false);
+	await Promise.all([finishRestore(), finishKeyboardRestore()]);
+	saveGame();
 	isAnimating = false;
-}
-
-async function initGame(wordData, mode = "casual") {
-	if (initialized) throw new Error("The game has already been initialized.");
-	if (!wordData?.validSolutions?.length || !(wordData.validGuesses instanceof Set)) {
-		throw new TypeError("initGame requires validSolutions and validGuesses.");
-	}
-
-	validSolutions = wordData.validSolutions;
-	validGuesses = wordData.validGuesses;
-	dailyWord = wordData.dailyWord;
-	gameMode = mode === "daily" ? "daily" : "casual";
-	timer = timer = createTimer(time, document.documentElement.dataset.speedrun === "true");
-	initialized = true;
-
-	initKeyboard(enqueueKey);
-	await newGame();
 	isReady = true;
 }
 
-export { initGame };
+async function initGame(wordData, mode, speedrun = false) {
+	if (!wordData?.validSolutions?.length || !wordData.validGuesses) {
+		throw new TypeError("Invalid word lists receiveds");
+	}
+	if (!["daily", "infinite"].includes(mode)) {
+		throw new TypeError(`Unknown game mode: ${mode}`);
+	}
+
+	validSolutions = wordData.validSolutions;
+	validGuesses = new Set([...wordData.validGuesses]);
+	dailyWord = wordData.dailyWord;
+	gameMode = mode;
+
+	if (initialized) timer.setSpeedrun(speedrun);
+	else {
+		timer = createTimer(time, speedrun, saveGame);
+		initKeyboard(enqueueKey);
+		initialized = true;
+	}
+
+	await newGame(false);
+}
+
+async function pauseGame() {
+	if (!initialized) return;
+	isReady = false;
+	keyQueue.length = 0;
+	timer.stop();
+	saveGame();
+	if (isProcessingQueue) await new Promise((resolve) => idleWaiters.push(resolve));
+}
+
+export { initGame, pauseGame };
