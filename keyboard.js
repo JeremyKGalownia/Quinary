@@ -39,7 +39,7 @@ function resetKeyboard() {
 	});
 }
 
-function finishRestore() {
+function finishKeyboardRestore() {
 	return new Promise((resolve) => {
 		requestAnimationFrame(() =>
 			requestAnimationFrame(() => {
@@ -48,6 +48,10 @@ function finishRestore() {
 			}),
 		);
 	});
+}
+
+function setKeyboardDisabled(val) {
+	keyboard.classList.toggle("disabled", val);
 }
 
 function updateKeyboardKey(letter, state, animate = true) {
@@ -62,4 +66,4 @@ function updateKeyboardKey(letter, state, animate = true) {
 	}
 }
 
-export { initKeyboard, resetKeyboard, finishRestore, updateKeyboardKey };
+export { initKeyboard, resetKeyboard, finishKeyboardRestore, updateKeyboardKey, setKeyboardDisabled };

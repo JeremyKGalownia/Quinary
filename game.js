@@ -1,4 +1,10 @@
-import { initKeyboard, updateKeyboardKey, resetKeyboard, finishRestore as finishKeyboardRestore } from "./keyboard.js";
+import {
+	initKeyboard,
+	updateKeyboardKey,
+	resetKeyboard,
+	finishKeyboardRestore,
+	setKeyboardDisabled,
+} from "./keyboard.js";
 import {
 	resetGrid,
 	finishRestore,
@@ -175,6 +181,7 @@ function restoreGame(savedGame) {
 		if (hasStarted) timer.start();
 	} else {
 		timer.stop();
+    setKeyboardDisabled(true);
 	}
 }
 
@@ -336,7 +343,7 @@ async function initGame(wordData, mode, speedrun = false) {
 
 	validSolutions = wordData.validSolutions;
 	validGuesses = new Set([...wordData.validGuesses]);
-  dailyWord = wordData.dailyWord;
+	dailyWord = wordData.dailyWord;
 	gameMode = mode;
 
 	if (initialized) timer.setSpeedrun(speedrun);
@@ -346,7 +353,8 @@ async function initGame(wordData, mode, speedrun = false) {
 		initialized = true;
 	}
 
-	await newGame(false);
+  setKeyboardDisabled(false)
+  await newGame(false);
 }
 
 async function pauseGame() {

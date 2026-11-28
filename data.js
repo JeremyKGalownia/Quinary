@@ -10,7 +10,8 @@ async function getCached(key, url, version, maxAge = Infinity, obfuscate = false
 	let cached;
 
 	try {
-		cached = JSON.parse(obfuscate ? atob(xor(localStorage.getItem(key))) : localStorage.getItem(key));
+		const stored = localStorage.getItem(key);
+		cached = JSON.parse(obfuscate ? atob(xor(stored)) : stored);
 	} catch {}
 
 	const validVersion = cached?.version === version;
@@ -34,43 +35,33 @@ async function getCached(key, url, version, maxAge = Infinity, obfuscate = false
 }
 
 export const wordDataPromise = (async () => {
-	const date = new Date().toLocaleDateString("en-CA", {
-		timeZone: "America/New_York",
-	});
-
-	const [{ value: weekday }, , { value: hour }] = new Intl.DateTimeFormat("en-US", {
-		timeZone: "America/New_York",
-		weekday: "short",
-		hour: "2-digit",
-		hourCycle: "h23",
-	}).formatToParts(new Date());
+	const now = new Date();
+	const date = now.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+	const parts = Object.fromEntries(
+		new Intl.DateTimeFormat("en-US", {
+			timeZone: "America/New_York",
+			weekday: "short",
+			hour: "2-digit",
+			hourCycle: "h23",
+		})
+			.formatToParts(now)
+			.map(({ type, value }) => [type, value]),
+	);
 
 	const daysBack =
-		["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(weekday) + (weekday === "Sun" && +hour < 12 ? 7 : 0);
+		["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday) +
+		(parts.weekday === "Sun" && +parts.hour < 12 ? 7 : 0);
 
 	const updatedFor = new Date(`${date}T00:00:00Z`);
 	updatedFor.setUTCDate(updatedFor.getUTCDate() - daysBack);
 
 	const version = updatedFor.toISOString().slice(0, 10);
+	const base = "https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/";
 
 	const [solutions, guesses, daily] = await Promise.all([
-		getCached(
-			"valid_solutions",
-			"https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/answer-pool.json",
-			version,
-		),
-		getCached(
-			"valid_guesses",
-			"https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/valid-guesses.json",
-			version,
-		),
-		getCached(
-			"daily_words",
-			"https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/daily_words.json",
-			undefined,
-			12 * 60 * 60 * 1000,
-			true,
-		).catch(() => null),
+		getCached("valid_solutions", base + "answer-pool.json", version),
+		getCached("valid_guesses", base + "valid-guesses.json", version),
+		getCached("daily_words", base + "daily_words.json", undefined, 12 * 60 * 60 * 1000, true).catch(() => null),
 	]);
 
 	return {
