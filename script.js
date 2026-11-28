@@ -33,8 +33,7 @@ function setSpeedrun(enabled) {
 async function navigate(href, updateHistory = true) {
 	if (navigating) return;
 	const route = getRoute(href);
-	const sameRoute = route.page === root.dataset.page &&
-		route.speedrun === (root.dataset.speedrun === "true");
+	const sameRoute = route.page === root.dataset.page && route.speedrun === (root.dataset.speedrun === "true");
 
 	if (sameRoute) {
 		if (updateHistory && route.url.href !== location.href) history.pushState({}, "", route.url);
@@ -48,8 +47,7 @@ async function navigate(href, updateHistory = true) {
 
 	if (updateHistory) history.pushState({}, "", route.url);
 	await pauseGame();
-
-	setSpeedrun(route.speedrun);
+	requestAnimationFrame(() => requestAnimationFrame(() => setSpeedrun(route.speedrun)));
 	if (route.page !== "home") {
 		const wordData = await wordDataPromise;
 		await initGame(wordData, route.page, route.speedrun);
@@ -71,7 +69,8 @@ document.addEventListener("click", (event) => {
 		event.altKey ||
 		link.hasAttribute("download") ||
 		(link.target && link.target !== "_self")
-	) return;
+	)
+		return;
 
 	const destination = new URL(link.href);
 	if (destination.origin !== location.origin) return;
@@ -90,9 +89,9 @@ root.dataset.ready = "false";
 setSpeedrun(initialRoute.speedrun);
 
 if (initialRoute.page !== "home") {
-	wordDataPromise.then((wordData) =>
-		initGame(wordData, initialRoute.page, initialRoute.speedrun)
-	).then(() => {
-		root.dataset.ready = "true";
-	});
+	wordDataPromise
+		.then((wordData) => initGame(wordData, initialRoute.page, initialRoute.speedrun))
+		.then(() => {
+			root.dataset.ready = "true";
+		});
 }

@@ -1,26 +1,35 @@
-async function fetchJSON(url) {
-	const res = await fetch(url);
+const xor = (text) => String.fromCharCode(...[...text].map((c) => c.charCodeAt(0) ^ 13));
+
+async function fetchJSON(url, options) {
+	const res = await fetch(url, options);
 	if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
 	return res.json();
 }
 
-async function getCached(key, url, version, optional = false) {
+async function getCached(key, url, version, maxAge = Infinity, obfuscate = false) {
 	let cached;
+
 	try {
-		cached = JSON.parse(localStorage.getItem(key));
+		cached = JSON.parse(obfuscate ? atob(xor(localStorage.getItem(key))) : localStorage.getItem(key));
 	} catch {}
 
-	if (cached?.version === version) return cached.data;
+	const validVersion = cached?.version === version;
+	const fresh = Date.now() - (cached?.savedAt ?? 0) < maxAge;
+
+	if (validVersion && cached?.data && fresh) return cached.data;
 
 	try {
-		const data = await fetchJSON(url);
+		const data = await fetchJSON(url, { cache: "no-cache" });
+
 		try {
-			localStorage.setItem(key, JSON.stringify({ version, data }));
+			const formatted = JSON.stringify({ version, savedAt: Date.now(), data });
+			localStorage.setItem(key, obfuscate ? btoa(xor(formatted)) : formatted);
 		} catch {}
+
 		return data;
 	} catch (error) {
-		if (!optional) throw error;
-		return null;
+		if (validVersion && cached?.data) return cached.data;
+		throw error;
 	}
 }
 
@@ -56,16 +65,17 @@ export const wordDataPromise = (async () => {
 			version,
 		),
 		getCached(
-			"daily_word",
-			`https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/daily_${date}.json`,
-			date,
+			"daily_words",
+			"https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/daily_words.json",
+			undefined,
+			12 * 60 * 60 * 1000,
 			true,
-		),
+		).catch(() => null),
 	]);
 
 	return {
 		validSolutions: solutions,
 		validGuesses: new Set([...solutions, ...guesses]),
-		dailyWord: daily?.word ?? null,
+		dailyWord: daily?.[date] ?? null,
 	};
 })();

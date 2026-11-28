@@ -336,7 +336,7 @@ async function initGame(wordData, mode, speedrun = false) {
 
 	validSolutions = wordData.validSolutions;
 	validGuesses = new Set([...wordData.validGuesses]);
-	dailyWord = wordData.dailyWord;
+  dailyWord = wordData.dailyWord;
 	gameMode = mode;
 
 	if (initialized) timer.setSpeedrun(speedrun);
