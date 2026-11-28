@@ -15,6 +15,7 @@
 			root.dataset.page = ["daily", "infinite"].find((page) => params.has(page)) ?? "home";
 			root.dataset.ready = "false";
 			if (params.has("speedrun")) root.dataset.speedrun = "true";
+			if (params.has("cleardaily")) localStorage.removeItem("daily_progress")
 		</script>
 		<link rel="preload" href="./clear-sans/ClearSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href="./clear-sans/ClearSans-Medium.woff2" as="font" type="font/woff2" crossorigin />
