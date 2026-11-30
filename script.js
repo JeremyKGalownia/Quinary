@@ -2,6 +2,13 @@ import { wordDataPromise } from "./data.js";
 import { initGame, pauseGame } from "./game.js";
 
 const root = document.documentElement;
+const name = document.getElementById("name");
+const optionsButton = document.getElementById("options-button");
+const optionsPanel = document.getElementById("options-panel");
+const closeOptions = document.getElementById("close-options");
+const showTimerOption = document.getElementById("show-timer");
+const speedrunOption = document.getElementById("speedrun");
+const hardcoreOption = document.getElementById("hardcore");
 const validPages = ["daily", "infinite"];
 let navigating = false;
 
@@ -25,9 +32,57 @@ function getRoute(href) {
 	return { url, page, speedrun };
 }
 
+function setPageName(page) {
+	name.textContent =
+		page === "home" ? "Winfinite"
+		: page === "daily" ? "Daily"
+		: "Infinite";
+}
+
 function setSpeedrun(enabled) {
 	if (enabled) root.dataset.speedrun = "true";
 	else delete root.dataset.speedrun;
+	speedrunOption.checked = enabled;
+}
+
+function openOptions() {
+	showTimerOption.checked = root.dataset.showTimer !== "false";
+	speedrunOption.checked = root.dataset.speedrun === "true";
+	hardcoreOption.checked = root.dataset.hardcore === "true";
+	optionsPanel.showModal();
+}
+
+optionsButton.addEventListener("click", openOptions);
+closeOptions.addEventListener("click", () => optionsPanel.close());
+optionsPanel.addEventListener("close", () => optionsButton.blur());
+optionsPanel.addEventListener("click", (event) => {
+	if (event.target === optionsPanel) optionsPanel.close();
+});
+
+showTimerOption.addEventListener("change", () => {
+	root.dataset.showTimer = showTimerOption.checked;
+	localStorage.setItem("show_timer", String(showTimerOption.checked));
+});
+
+hardcoreOption.addEventListener("change", () => {
+	const enabled = hardcoreOption.checked;
+	root.dataset.hardcore = String(enabled);
+	localStorage.setItem("hardcore", String(enabled));
+	setHardcore(enabled);
+});
+
+speedrunOption.addEventListener("change", () => {
+	const url = new URL(location.href);
+	url.searchParams.delete("speedrun");
+	url.searchParams.delete("nospeedrun");
+	url.searchParams.set(speedrunOption.checked ? "speedrun" : "nospeedrun", "");
+	navigate(url.href);
+});
+
+async function revealPage() {
+	await document.fonts.ready;
+	await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+	root.dataset.loaded = "true";
 }
 
 async function navigate(href, updateHistory = true) {
@@ -44,6 +99,7 @@ async function navigate(href, updateHistory = true) {
 	root.dataset.navigating = "true";
 	root.dataset.ready = "false";
 	root.dataset.page = route.page;
+	setPageName(route.page);
 
 	if (updateHistory) history.pushState({}, "", route.url);
 	await pauseGame();
@@ -86,12 +142,16 @@ if (initialRoute.url.href !== location.href) {
 }
 root.dataset.page = initialRoute.page;
 root.dataset.ready = "false";
+setPageName(initialRoute.page);
 setSpeedrun(initialRoute.speedrun);
 
 if (initialRoute.page !== "home") {
 	wordDataPromise
 		.then((wordData) => initGame(wordData, initialRoute.page, initialRoute.speedrun))
-		.then(() => {
+		.then(async () => {
 			root.dataset.ready = "true";
+			await revealPage();
 		});
+} else {
+	revealPage();
 }

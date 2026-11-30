@@ -19,8 +19,10 @@ import {
 import { createTimer } from "./timer.js";
 
 const time = document.getElementById("time");
+const grid = document.getElementById("grid");
 const keyQueue = [];
 
+let hardcoreStatus = null;
 let validSolutions;
 let validGuesses;
 let dailyWord;
@@ -37,6 +39,7 @@ let gameMode;
 let gameStatus;
 let initialized = false;
 let guessData = [];
+let errorTimeout;
 const idleWaiters = [];
 
 function getDailyDate() {
@@ -64,6 +67,7 @@ function saveGame() {
 		currentGuess: typedWord,
 		elapsedMs: timer.getTimeMs(),
 		status: gameStatus,
+		hardcoreStatus,
 	};
 
 	try {
@@ -100,12 +104,14 @@ function recordGame() {
 		guessData: [...guessData],
 		elapsedMs: timer.getTimeMs(),
 		status: gameStatus,
+		hardcore: hardcoreStatus === true,
 		completedAt: new Date().toISOString(),
-	};
+  };
+  
+  
 
 	if (gameMode === "daily") {
 		const index = history.daily.findIndex((game) => game.date === date);
-
 		if (index === -1) history.daily.push(record);
 		else history.daily[index] = record;
 	} else {
@@ -145,6 +151,53 @@ function scoreGuess(guess, target) {
 	return result;
 }
 
+function validateHardcoreGuess(guess) {
+	if (document.documentElement.dataset.hardcore !== "true" || !guessData.length) return null;
+
+	const fixed = Array(5);
+	const misplaced = Array.from({ length: 5 }, () => new Set());
+	const requiredCounts = Object.create(null);
+
+	for (const { word } of guessData) {
+		const result = scoreGuess(word, targetWord);
+		const rowCounts = Object.create(null);
+
+		for (let i = 0; i < 5; i++) {
+			if (result[i] === "correct") fixed[i] = word[i];
+			if (result[i] === "present") misplaced[i].add(word[i]);
+			if (result[i] !== "absent") rowCounts[word[i]] = (rowCounts[word[i]] || 0) + 1;
+		}
+
+		for (const [letter, count] of Object.entries(rowCounts)) {
+			requiredCounts[letter] = Math.max(requiredCounts[letter] || 0, count);
+		}
+	}
+
+	for (let i = 0; i < 5; i++) {
+		if (fixed[i] && guess[i] !== fixed[i]) return "Keep green letters in their positions";
+		if (misplaced[i].has(guess[i])) return "Move yellow letters to different positions";
+	}
+
+	for (const [letter, count] of Object.entries(requiredCounts)) {
+		if ([...guess].filter((character) => character === letter).length < count) {
+			return "Use all revealed letters, including duplicates";
+		}
+	}
+
+	return null;
+}
+
+function showGuessError(message) {
+	clearTimeout(errorTimeout);
+	delete grid.dataset.error;
+	void grid.offsetWidth;
+	grid.dataset.error = message;
+	errorTimeout = setTimeout(() => {
+		delete grid.dataset.error;
+		errorTimeout = null;
+	}, 1500);
+}
+
 function restoreGame(savedGame) {
 	targetWord = savedGame.target;
 
@@ -158,6 +211,18 @@ function restoreGame(savedGame) {
 	typedWord = savedGame.currentGuess ?? "";
 	gameStatus = savedGame.status;
 	hasStarted = savedGame.elapsedMs > 0 || guessData.length > 0 || typedWord.length > 0;
+
+	hardcoreStatus = savedGame.hardcoreStatus ?? null;
+
+	if (gameStatus === "playing") {
+		const enabled = document.documentElement.dataset.hardcore === "true";
+
+		if (enabled && hardcoreStatus === null) {
+			hardcoreStatus = guessData.length <= 1;
+		} else if (!enabled && hardcoreStatus === true) {
+			hardcoreStatus = false;
+		}
+	}
 
 	if (hasStarted) timer.setTimeMs(savedGame.elapsedMs);
 
@@ -181,7 +246,7 @@ function restoreGame(savedGame) {
 		if (hasStarted) timer.start();
 	} else {
 		timer.stop();
-    setKeyboardDisabled(true);
+		setKeyboardDisabled(true);
 	}
 }
 
@@ -215,6 +280,16 @@ async function handleKey(key) {
 	if (keyF !== "enter" || typedWord.length !== 5) return;
 	if (!validGuesses.has(typedWord)) {
 		keyQueue.length = 0;
+		isAnimating = true;
+		await shakeRow(currentRow);
+		isAnimating = false;
+		return;
+	}
+
+	const hardcoreError = validateHardcoreGuess(typedWord);
+	if (hardcoreError) {
+		keyQueue.length = 0;
+		showGuessError(hardcoreError);
 		isAnimating = true;
 		await shakeRow(currentRow);
 		isAnimating = false;
@@ -289,12 +364,16 @@ async function processKeyQueue() {
 }
 
 async function reset(animate = true) {
+	clearTimeout(errorTimeout);
+	delete grid.dataset.error;
+	errorTimeout = null;
 	isReady = false;
 	hasStarted = false;
 	keyQueue.length = 0;
 	isAnimating = true;
 	timer?.reset();
-	guessData = [];
+  guessData = [];
+  hardcoreStatus = document.documentElement.dataset.hardcore === "true" ? true : null;
 
 	resetKeyboard();
 	if (animate) await fadeCells();
@@ -304,6 +383,18 @@ async function reset(animate = true) {
 	currentRow = 0;
 	typedWord = "";
 	gameStatus = "playing";
+}
+
+function setHardcore(enabled) {
+	if (gameStatus !== "playing") return;
+
+	if (!enabled && hardcoreStatus === true) {
+		hardcoreStatus = false;
+	} else if (enabled && hardcoreStatus === null) {
+		hardcoreStatus = guessData.length <= 1;
+	}
+
+	saveGame();
 }
 
 async function newGame(animateReset = true) {
@@ -353,8 +444,8 @@ async function initGame(wordData, mode, speedrun = false) {
 		initialized = true;
 	}
 
-  setKeyboardDisabled(false)
-  await newGame(false);
+	setKeyboardDisabled(false);
+	await newGame(false);
 }
 
 async function pauseGame() {
@@ -366,4 +457,4 @@ async function pauseGame() {
 	if (isProcessingQueue) await new Promise((resolve) => idleWaiters.push(resolve));
 }
 
-export { initGame, pauseGame };
+export { initGame, pauseGame, setHardcore };

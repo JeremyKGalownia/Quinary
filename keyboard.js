@@ -17,7 +17,7 @@ function initKeyboard(onKey) {
 	});
 
 	document.addEventListener("keydown", (event) => {
-		if (event.ctrlKey || event.metaKey || event.altKey) return;
+		if (document.querySelector("dialog[open]") || event.ctrlKey || event.metaKey || event.altKey) return;
 		const key = event.key;
 		if (!/^[a-z]$/i.test(key) && key !== "Backspace" && key !== "Enter") return;
 
@@ -43,7 +43,7 @@ function finishKeyboardRestore() {
 	return new Promise((resolve) => {
 		requestAnimationFrame(() =>
 			requestAnimationFrame(() => {
-				keyboard.classList.remove("restoring"); // pain in th ass, double req anim for full repaint frame
+				keyboard.classList.remove("restoring");
 				resolve();
 			}),
 		);
