@@ -127,8 +127,12 @@ header {
     align-items: center;
     position: relative;
     width: 100%;
-    padding-inline: max(10px, calc((100vw - min(90vw, 52dvh, 480px)) / 2));
+    padding-inline: min((100vw - min(90vw, 52dvh, 480px)) / 2);
     border-bottom: 1px solid var(--border-subtle);
+
+    @media (orientation: landscape) {
+        padding-inline: 10px;
+    }
 }
 
 #name {
