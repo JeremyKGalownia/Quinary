@@ -107,8 +107,7 @@ function recordGame() {
 		hardcore: hardcoreStatus === true,
 		completedAt: new Date().toISOString(),
   };
-  
-  
+
 
 	if (gameMode === "daily") {
 		const index = history.daily.findIndex((game) => game.date === date);
@@ -123,6 +122,45 @@ function recordGame() {
 	} catch (error) {
 		console.error("Failed to save game history:", error);
 	}
+}
+
+function getGameResults() {
+	const cumulativeTimes = guessData.map(({ elapsedMs }) => elapsedMs);
+
+	const hasGuessTimes =
+		cumulativeTimes.length > 0 &&
+		cumulativeTimes.every(
+			(time, index) => Number.isFinite(time) && time > 0 && (index === 0 || time >= cumulativeTimes[index - 1]),
+		);
+
+	const guessTimes =
+		hasGuessTimes ? cumulativeTimes.map((time, index) => time - (index ? cumulativeTimes[index - 1] : 0)) : [];
+
+	const lettersUsed = new Set(guessData.flatMap(({ word }) => [...word.toUpperCase()])).size;
+	const tiles = { correct: "🟩", present: "🟨", absent: "⬛" };
+	const pattern = guessData
+		.map(({ word }) => scoreGuess(word, targetWord).map((state) => tiles[state]).join(""))
+		.join("\n");
+
+	return {
+		word: targetWord,
+		date: gameMode === "daily" ? getDailyDate() : null,
+		pattern,
+		won: gameStatus === "won",
+		gameMode,
+		totalMs: timer.getTimeMs(),
+		averageGuessMs: guessTimes.length ? guessTimes.reduce((sum, time) => sum + time, 0) / guessTimes.length : null,
+		fastestGuessMs: guessTimes.length ? Math.min(...guessTimes) : null,
+		slowestGuessMs: guessTimes.length ? Math.max(...guessTimes) : null,
+		firstGuessMs: guessTimes[0] ?? null,
+		guesses: guessData.length,
+		lettersUsed,
+		hardcore: hardcoreStatus === true,
+	};
+}
+
+function dispatchGameResults() {
+	document.dispatchEvent(new CustomEvent("gamecomplete", { detail: getGameResults() }));
 }
 
 function scoreGuess(guess, target) {
@@ -325,12 +363,8 @@ async function handleKey(key) {
 	isAnimating = false;
 
 	if (gameStatus !== "playing") {
-		if (won) alert(`Time: ${timer.getElapsed()}`);
-		else alert(`The word was ${targetWord}\nTime: ${timer.getElapsed()}`);
-
-		if (gameMode === "daily") return;
-		clearSavedGame();
-		await newGame();
+		setKeyboardDisabled(true);
+		dispatchGameResults();
 		return;
 	}
 
@@ -376,6 +410,7 @@ async function reset(animate = true) {
   hardcoreStatus = document.documentElement.dataset.hardcore === "true" ? true : null;
 
 	resetKeyboard();
+	setKeyboardDisabled(false);
 	if (animate) await fadeCells();
 	resetGrid();
 
@@ -406,8 +441,11 @@ async function newGame(animateReset = true) {
 		await Promise.all([finishRestore(), finishKeyboardRestore()]);
 		isAnimating = false;
 		isReady = true;
+
+		if (gameStatus !== "playing") dispatchGameResults();
 		return;
-	}
+  }
+  
 	if (saved) clearSavedGame();
 
 	targetWord =
@@ -457,4 +495,10 @@ async function pauseGame() {
 	if (isProcessingQueue) await new Promise((resolve) => idleWaiters.push(resolve));
 }
 
-export { initGame, pauseGame, setHardcore };
+async function startNewGame() {
+	if (!initialized || gameMode !== "infinite" || gameStatus === "playing") return false;
+	await newGame();
+	return true;
+}
+
+export { initGame, pauseGame, startNewGame, setHardcore };

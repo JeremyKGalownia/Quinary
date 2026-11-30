@@ -72,12 +72,55 @@
 				<span>All settings</span>
 			</button>
 		</dialog>
+		<dialog id="results-panel">
+			<div class="results-content">
+				<div class="results-heading">
+					<div id="results-title"></div>
+					<div id="results-subtitle"></div>
+					<h2 id="results-word"></h2>
+					<a id="results-dictionary" target="_blank" rel="noopener noreferrer">
+						<span>Dictionary</span>
+						<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M9 2h5v5M14 2 7 9" />
+							<path d="M12 9v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4" />
+						</svg>
+					</a>
+				</div>
+
+				<div class="results-stats">
+					<div class="result-stat"><span>Total time</span><strong id="result-total">—</strong></div>
+					<div class="result-stat"><span>Average guess</span><strong id="result-average">—</strong></div>
+					<div class="result-stat"><span>Fastest guess</span><strong id="result-fastest">—</strong></div>
+					<div class="result-stat"><span>Slowest guess</span><strong id="result-slowest">—</strong></div>
+					<div class="result-stat"><span>First guess</span><strong id="result-first">—</strong></div>
+					<div class="result-stat"><span>Guesses</span><strong id="result-guesses">—</strong></div>
+					<div class="result-stat"><span>Unique letters</span><strong id="result-letters">—</strong></div>
+					<div class="result-stat"><span>Mode</span><strong id="result-mode">—</strong></div>
+				</div>
+
+				<div class="results-actions">
+					<button id="results-copy" class="results-copy" type="button">Copy Result</button>
+					<button id="results-next" class="results-primary" type="button"></button>
+					<button id="results-home" class="results-secondary" type="button">Home</button>
+				</div>
+			</div>
+		</dialog>
 		<main>
 			<div id="menu">
 				<a data-link href="?daily" class="daily">NYT Daily</a>
 				<a data-link href="?infinite" class="infinite">Infinite</a>
 				<a data-link href="?statistics" class="statistics">Statistics</a>
 			</div>
+			<section id="statistics-page">
+				<div class="statistics-content">
+					<div class="statistics-filters">
+						<button type="button" data-stat-filter="all" class="active">All</button>
+						<button type="button" data-stat-filter="daily">Daily</button>
+						<button type="button" data-stat-filter="infinite">Infinite</button>
+					</div>
+					<div id="statistics-results"></div>
+				</div>
+			</section>
 			<div class="game">
 				<div id="meta">
 					<span>Time: </span>

@@ -14,7 +14,8 @@ The main website is the primary way to play. The SVG is an alternative entry poi
 
 - `index.html` — Main game entry point and HTML structure.
 - `style.css` — Layout, styling, and animations.
-- `script.js` — Startup, URL routing, menu transitions, and browser history navigation.
+- `script.js` — Startup, URL routing, menu transitions, results, and browser history navigation.
+- `statistics.js` — Lifetime statistics calculated from completed game history.
 - `game.js` — Game state, restoration, input handling, scoring, and pause/resume.
 - `board.js` — Grid construction, cell operations, row animations, and board resets.
 - `keyboard.js` — Physical/on-screen keyboard input listeners and keyboard rendering/state.
