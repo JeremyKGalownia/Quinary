@@ -1,0 +1,24 @@
+* {
+    box-sizing: border-box;
+    font-family: 'Clear Sans', sans-serif;
+    padding: 0;
+    margin: 0;
+}
+button,
+a {
+    outline: none;
+    border: none;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role='button'] {
+    touch-action: manipulation;
+}

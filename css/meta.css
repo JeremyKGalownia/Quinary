@@ -1,0 +1,44 @@
+#meta {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: var(--border-active);
+    font-size: clamp(1rem, 4cqi, 1.5rem);
+}
+
+#time {
+    font-family: 'Roboto Mono', monospace;
+
+    --time: 0;
+    --total-seconds: round(down, calc(var(--time) / 1000));
+    --minutes: round(down, calc(var(--total-seconds) / 60));
+    --seconds: round(down, mod(var(--total-seconds), 60));
+    --ms: round(down, calc(mod(var(--time), 1000) / 10));
+
+    counter-reset:
+        ts var(--total-seconds) m var(--minutes) s var(--seconds) ms var(--ms);
+
+    &::before {
+        content: counter(m) ":"counter(s, decimal-leading-zero);
+    }
+
+    @container style(--mode: "speed") {
+        &::before {
+            content: counter(ts) "."counter(ms, decimal-leading-zero);
+        }
+    }
+
+    @container style(--time: 0) {
+        &::before {
+            content: "--:--";
+        }
+
+        @container style(--mode: "speed") {
+            &::before {
+                content: "--.--";
+            }
+        }
+    }
+
+}
