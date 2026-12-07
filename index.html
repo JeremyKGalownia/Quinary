@@ -29,14 +29,14 @@
 					!["play", "settings", "statistics"].includes(page) ||
 					(page === "play" && !["daily", "infinite"].includes(mode))
 				)
-					location.replace("/beta/");
+					location.replace("/");
 				else document.documentElement.dataset.page = page;
 			} else document.documentElement.dataset.page = "";
 		</script>
 	</head>
 	<body>
 		<header>
-			<a href="/beta/" data-link><img src="./favicon/favicon.svg" alt="Winfinite logo" /></a>
+			<a href="/" data-link><img src="./favicon/favicon.svg" alt="Winfinite logo" /></a>
 			<span id="name">Winfinite</span>
 			<!-- <button id="options-button" type="button">
 				<svg
