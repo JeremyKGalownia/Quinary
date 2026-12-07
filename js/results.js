@@ -51,7 +51,6 @@ function displayResults(stats) {
 	resultsFirst.textContent = formatTime(stats.firstGuessMs);
 	resultsGuesses.textContent = `${stats.guesses} / 6`;
 	resultsLetters.textContent = `${stats.lettersUsed.size} / 26`;
-	resultsMode.textContent = stats.hardcore ? "Hardcore" : "Normal";
 	resultsNext.textContent = stats.gameMode === "daily" ? "Play Infinite" : "Play Again";
 	resultsCopy.textContent = "Copy Result";
 

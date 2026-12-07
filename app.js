@@ -1,6 +1,7 @@
 import { dailyWords } from "./js/data.js";
 import { initGame, newGame, stopGame, setSettings } from "./js/game.js";
 import { displayResults } from "./js/results.js";
+import { showStatistics } from "./js/statistics.js";
 
 const rootData = document.documentElement.dataset;
 const defaultSettings = { showTimer: true, speedrun: false, hardcore: false };
@@ -81,11 +82,13 @@ async function handleRoute() {
 			}
 		}
 		restoredRes = await newGame(mode, forcedDate, shouldFade);
-	} else {
+	} else if(page === "statistics") {
+		showStatistics()
+	}
+	else {
 		const stopPromise = stopGame(shouldFade);
 		rootData.page = page;
 		await stopPromise;
-		return;
 	}
 	if (restoredRes) displayResults(restoredRes);
 	rootData.page = page;
@@ -99,9 +102,7 @@ function scheduleRoute() {
 	return routeQueue;
 }
 
-if ("serviceWorker" in navigator) {
-	window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
-}
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
 
 document.addEventListener("click", (event) => {
 	const link = event.target.closest("a");
@@ -121,13 +122,9 @@ document.addEventListener("click", (event) => {
 	if (url.origin !== location.origin) return;
 
 	event.preventDefault();
-	if (url.pathname !== location.pathname || url.search !== location.search) {
-		location.href = url.href;
-	} else if (url.hash !== location.hash) {
-		location.hash = url.hash;
-	} else {
-		scheduleRoute();
-	}
+	if (url.pathname !== location.pathname || url.search !== location.search) location.href = url.href;
+	else if (url.hash === location.hash) scheduleRoute();
+	else location.hash = url.hash;
 });
 
 window.addEventListener("hashchange", scheduleRoute);

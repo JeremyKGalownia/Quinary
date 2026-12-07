@@ -215,7 +215,7 @@ function getResults() {
 		firstGuessMs: times[0] ?? null,
 		guesses: guessData.length,
 		lettersUsed: new Set(guessData.flatMap(({ word }) => [...word.toUpperCase()])),
-		streak: allStats?.[`${mode}Streak`]?.currentStreak,
+		streak: allStats?.[`${mode}Streak`]?.current,
 		hardcore: settings.hardcore,
 	};
 }

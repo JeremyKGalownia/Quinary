@@ -18,6 +18,8 @@
 		<link rel="stylesheet" href="./css/game.css" />
 		<link rel="stylesheet" href="./css/meta.css" />
 		<link rel="stylesheet" href="./css/results.css" />
+		<link rel="stylesheet" href="./css/statistics.css" />
+
 		<script>
 			const [page, query = ""] = location.hash.slice(2).split("?");
 			const params = new URLSearchParams(query);
@@ -54,8 +56,19 @@
 			<div id="menu">
 				<a data-link href="#/play?mode=daily" class="daily">NYT Daily</a>
 				<a data-link href="#/play?mode=infinite" class="infinite">Infinite</a>
-				<!-- <a data-link href="#/statistics" class="statistics">Statistics</a> -->
+				<a data-link href="#/statistics" class="statistics">Statistics</a>
 			</div>
+			<section id="statistics-page">
+				<div class="statistics-filters">
+						<a data-link href="#/statistics" data-stat-filter="all" class="active">All</a>
+						<a data-link href="#/statistics?page=daily" data-stat-filter="daily">Daily</a>
+						<a data-link href="#/statistics?page=infinite" data-stat-filter="infinite">Infinite</a>
+					</div>
+					<div id="statistics-results"></div>
+				<div class="statistics-content">
+					
+				</div>
+			</section>
 			<dialog id="results">
 				<div class="streak-container">
 					<svg

@@ -51,6 +51,13 @@
         --mode: "speed"
     }
 
+    &[data-page="statistics"] #statistics-page {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.2s ease, visibility 0s;
+    }
+
     &:not([data-page="play"]) {
         #keyboard, .game {
             opacity: 0;

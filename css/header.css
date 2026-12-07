@@ -11,10 +11,6 @@ header {
     padding-block: min(var(--something), 24px);
     border-bottom: 1px solid var(--border-subtle);
 
-    @media (orientation: landscape) {
-        padding-inline: 10px;
-    }
-
     span {
         grid-column: 2;
         grid-row: 1;
