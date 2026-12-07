@@ -33,8 +33,8 @@ async function renderContent(filter) {
 	const winRate = (wins.length / games.length) * 100;
 
 	const average = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null);
-	const formatRate = (count, total) => (total ? `${((count / total) * 100).toFixed(1)}%` : "—");
-	const formatDecimal = (value, suffix = "") => (Number.isFinite(value) ? `${value.toFixed(2)}${suffix}` : "—");
+	const formatRate = (count, total) => (total ? `${((count / total) * 100).toFixed(1)}%` : "-");
+	const formatDecimal = (value, suffix = "") => (Number.isFinite(value) ? `${value.toFixed(2)}${suffix}` : "-");
 
 	const streakCards = (label, streak, lastLabel, lastDate) => [
 		[`Current ${label}`, String(streak.current ?? 0), `Best: ${streak.best ?? 0}`],
@@ -148,13 +148,13 @@ async function renderContent(filter) {
 	content.append(
 		statSection("Letters", [
 			["Unique letters used", String(usedLetters.length)],
-			["Most-used letter", usedLetters[0]?.[0] ?? "—", usedLetters[0] ? `${usedLetters[0][1]} uses` : ""],
+			["Most-used letter", usedLetters[0]?.[0] ?? "-", usedLetters[0] ? `${usedLetters[0][1]} uses` : ""],
 			[
 				"Least-used letter",
-				usedLetters.at(-1)?.[0] ?? "—",
+				usedLetters.at(-1)?.[0] ?? "-",
 				usedLetters.at(-1) ? `${usedLetters.at(-1)[1]} uses` : "",
 			],
-			["Average-used letter", medianLetter?.[0] ?? "—", medianLetter ? `${medianLetter[1]} uses` : ""],
+			["Average-used letter", medianLetter?.[0] ?? "-", medianLetter ? `${medianLetter[1]} uses` : ""],
 		]),
 	);
 
@@ -264,7 +264,7 @@ function barSection(title, items, formatter = (value) => String(value)) {
 }
 
 function formatDate(date) {
-	if (!date) return "—";
+	if (!date) return "-";
 	return new Intl.DateTimeFormat("en-US", {
 		month: "short",
 		day: "numeric",
@@ -274,7 +274,7 @@ function formatDate(date) {
 }
 
 function formatDuration(ms) {
-	if (!Number.isFinite(ms) || ms < 0) return "—";
+	if (!Number.isFinite(ms) || ms < 0) return "-";
 
 	const seconds = Math.round(ms / 1000);
 	const hours = Math.floor(seconds / 3600);
@@ -286,7 +286,7 @@ function formatDuration(ms) {
 }
 
 function formatSeconds(ms) {
-	return Number.isFinite(ms) && ms >= 0 ? `${(ms / 1000).toFixed(2)}s` : "—";
+	return Number.isFinite(ms) && ms >= 0 ? `${(ms / 1000).toFixed(2)}s` : "-";
 }
 
 function showStatistics() {

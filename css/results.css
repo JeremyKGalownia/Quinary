@@ -54,14 +54,6 @@
         gap: 5px;
         margin-bottom: 20px;
 
-        #results-title {
-            position: absolute;
-            top: var(--pad);
-            color: var(--correct);
-            font-size: 1.5rem;
-            font-weight: 700;
-        }
-
         #results-subtitle {
             color: #888;
             font-size: 0.72rem;

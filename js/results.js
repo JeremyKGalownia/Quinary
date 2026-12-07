@@ -1,5 +1,4 @@
 const resultsPanel = document.getElementById("results");
-const resultsTitle = document.getElementById("results-title");
 const resultsSubtitle = document.getElementById("results-subtitle");
 const resultsWord = document.getElementById("results-word");
 const resultsDictionary = document.getElementById("results-dictionary");
@@ -10,7 +9,6 @@ const resultsSlowest = document.getElementById("result-slowest");
 const resultsFirst = document.getElementById("result-first");
 const resultsGuesses = document.getElementById("result-guesses");
 const resultsLetters = document.getElementById("result-letters");
-const resultsMode = document.getElementById("result-mode");
 const resultsCopy = document.getElementById("results-copy");
 const resultsNext = document.getElementById("results-next");
 const streak = document.getElementById("streak");
@@ -40,7 +38,6 @@ function formatPuzzleDate(date) {
 
 function displayResults(stats) {
 	streak.textContent = stats.streak;
-	resultsTitle.textContent = stats.won ? "Excellent!" : "Game over";
 	resultsSubtitle.textContent = `${stats.gameMode} completed`;
 	resultsWord.textContent = stats.word.toUpperCase();
 	resultsDictionary.href = `https://www.merriam-webster.com/dictionary/${encodeURIComponent(stats.word.toLowerCase())}`;
