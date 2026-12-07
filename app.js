@@ -5,6 +5,7 @@ import { showStatistics } from "./js/statistics.js";
 
 const rootData = document.documentElement.dataset;
 const defaultSettings = { showTimer: true, speedrun: false, hardcore: false };
+const label = document.getElementById("subname")
 let routeQueue = Promise.resolve();
 
 function isDateKey(value) {
@@ -31,11 +32,9 @@ function resolveSettings(configValue) {
 	const config = readObject(configValue ?? "{}");
 	const resolved = { ...defaultSettings };
 
-	for (const source of [saved, config]) {
-		for (const [key, defaultValue] of Object.entries(defaultSettings)) {
+	for (const source of [saved, config])
+		for (const [key, defaultValue] of Object.entries(defaultSettings))
 			if (typeof source[key] === typeof defaultValue) resolved[key] = source[key];
-		}
-	}
 
 	return resolved;
 }
@@ -81,16 +80,18 @@ async function handleRoute() {
 				);
 			}
 		}
+		label.textContent = mode === "daily" ? "Daily" : "Infinite";
 		restoredRes = await newGame(mode, forcedDate, shouldFade);
 	} else if(page === "statistics") {
-		showStatistics()
-	}
-	else {
+		label.textContent = "Statistics";
+		showStatistics();
+	} else {
 		const stopPromise = stopGame(shouldFade);
 		rootData.page = page;
+		label.textContent = "Home";
 		await stopPromise;
 	}
-	if (restoredRes) displayResults(restoredRes);
+	if(restoredRes) displayResults(restoredRes);
 	rootData.page = page;
 }
 
