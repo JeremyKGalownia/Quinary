@@ -52,7 +52,7 @@ async function handleRoute() {
 		!["", "play", "settings", "statistics"].includes(page) ||
 		(page === "play" && !["daily", "infinite"].includes(mode))
 	) {
-		location.replace("/beta/");
+		location.replace("/");
 		return;
 	}
 	let restoredRes = null;
