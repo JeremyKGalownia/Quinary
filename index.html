@@ -37,7 +37,8 @@
 	<body>
 		<header>
 			<a href="/" data-link><img src="./favicon/favicon.svg" alt="Winfinite logo" /></a>
-			<span id="name">Winfinite</span>
+			<div class="namestuff"><span id="name">Winfinite</span><span id="subname"></span></div>
+
 			<!-- <button id="options-button" type="button">
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -60,14 +61,12 @@
 			</div>
 			<section id="statistics-page">
 				<div class="statistics-filters">
-						<a data-link href="#/statistics" data-stat-filter="all" class="active">All</a>
-						<a data-link href="#/statistics?page=daily" data-stat-filter="daily">Daily</a>
-						<a data-link href="#/statistics?page=infinite" data-stat-filter="infinite">Infinite</a>
-					</div>
-					<div id="statistics-results"></div>
-				<div class="statistics-content">
-					
+					<a data-link href="#/statistics" data-stat-filter="all" class="active">All</a>
+					<a data-link href="#/statistics?page=daily" data-stat-filter="daily">Daily</a>
+					<a data-link href="#/statistics?page=infinite" data-stat-filter="infinite">Infinite</a>
 				</div>
+				<div id="statistics-results"></div>
+				<div class="statistics-content"></div>
 			</section>
 			<dialog id="results">
 				<div class="streak-container">
