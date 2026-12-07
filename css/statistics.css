@@ -146,17 +146,26 @@
     background: #191919;
 }
 
+.statistics-bars {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: 9px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #191919;
+}
+
 .statistics-bar-row {
     display: grid;
-    grid-template-columns: 100px minmax(0, 1fr) 36px;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
     align-items: center;
-    gap: 9px;
 
     .statistics-bar-label,
     .statistics-bar-value {
         color: #aaa;
         font-size: 0.78rem;
-        font-variant-numeric: tabular-nums;
+        width: fit-content;
     }
 
     .statistics-bar-value {
@@ -168,6 +177,7 @@
         overflow: hidden;
         border-radius: 3px;
         background: #292929;
+        width: 100%;
     }
 
     .statistics-bar-fill {
@@ -183,13 +193,8 @@
             width: var(--starting-width);
         }
     }
-
-    .statistics-empty {
-        padding: 32px 16px;
-        color: var(--border-active);
-        text-align: center;
-    }
 }
+
 @media (min-width: 768px) {
     #statistics-page {
         align-items: stretch;
