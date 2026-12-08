@@ -27,7 +27,7 @@ function readObject(value) {
 function resolveSettings(configValue) {
 	let savedValue = null;
 	try {
-		savedValue = localStorage.getItem("winfinite_settings");
+		savedValue = localStorage.getItem("quintet_settings");
 	} catch {}
 	const saved = readObject(savedValue);
 	const config = readObject(configValue ?? "{}");
@@ -51,7 +51,7 @@ async function handleRoute() {
 		!["", "play", "settings", "statistics"].includes(page) ||
 		(page === "play" && !["daily", "infinite"].includes(mode))
 	) {
-		location.replace("/");
+		location.replace(location.pathname + location.search);
 		return;
 	}
 	let restoredRes = null;
@@ -106,7 +106,11 @@ function scheduleRoute() {
 	return routeQueue;
 }
 
-if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+if ("serviceWorker" in navigator) {
+	const registerWorker = () => navigator.serviceWorker.register("./sw.js");
+	if (document.readyState === "complete") registerWorker();
+	else window.addEventListener("load", registerWorker);
+}
 
 document.addEventListener("click", (event) => {
 	const link = event.target.closest("a");

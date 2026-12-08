@@ -23,8 +23,8 @@ function buildCopyText(stats) {
 	const score = stats.won ? `${stats.guesses}/6` : "X/6";
 	const pattern = stats.guessPattern || "";
 
-	if (stats.gameMode === "daily") return `Winfinite Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
-	return `Winfinite Infinite\n${stats.word.toUpperCase()} - ${score}\n\n${pattern}`;
+	if (stats.gameMode === "daily") return `Quintet Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
+	return `Quintet Infinite\n${stats.word.toUpperCase()} - ${score}\n\n${pattern}`;
 }
 
 function formatPuzzleDate(date) {
@@ -71,7 +71,7 @@ async function closeResults() {
 		}
 
 		const onTransitionEnd = (event) => {
-			if (event.target !== results || event.propertyName !== "opacity" || event.psuedoElement === "") return;
+			if (event.target !== resultsPanel || event.propertyName !== "opacity" || event.psuedoElement === "") return;
 
 			resultsPanel.removeEventListener("transitionend", onTransitionEnd);
 			resultsPanel.close();

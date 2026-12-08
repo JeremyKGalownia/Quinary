@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xhtml="http://www.w3.org/1999/xhtml"
+     width="100%" height="100%"
+     style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden">
+  <title>Quintet - Infinite Wordle</title>
+  <foreignObject x="0" y="0" width="100%" height="100%">
+    <xhtml:body xmlns="http://www.w3.org/1999/xhtml">
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Quintet - Infinite Wordle</title>
+      <link rel="icon" type="image/png" href="./favicon/favicon-96x96.png" sizes="96x96" />
+      <link rel="icon" type="image/svg+xml" href="./favicon/favicon.svg" />
+      <link rel="shortcut icon" href="./favicon/favicon.ico" />
+      <link rel="apple-touch-icon" sizes="180x180" href="./favicon/apple-touch-icon.png" />
+      <meta name="apple-mobile-web-app-title" content="Quintet" />
+      <link rel="manifest" href="./favicon/site.webmanifest" />
+      <link rel="stylesheet" href="./css/reset.css" />
+      <link rel="stylesheet" href="./css/style.css" />
+      <link rel="stylesheet" href="./css/animations.css" />
+      <link rel="stylesheet" href="./css/header.css" />
+      <link rel="stylesheet" href="./css/menu.css" />
+      <link rel="stylesheet" href="./css/game.css" />
+      <link rel="stylesheet" href="./css/meta.css" />
+      <link rel="stylesheet" href="./css/results.css" />
+      <link rel="stylesheet" href="./css/statistics.css" />
+      <link rel="stylesheet" href="./css/options.css" />
+
+      <header>
+        <a href="#/" data-link=""><img src="./favicon/favicon.svg" alt="Quintet logo" /></a>
+        <div class="namestuff"><span id="name">Quintet</span><span id="subname"></span></div>
+
+        <button id="options-button" type="button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            height="24px"
+            width="24px"
+            fill="currentColor"
+          >
+            <path
+              d="M11,21V15h2v2h8v2H13v2H11ZM3,19V17H9v2H3Zm4-4V13H3V11H7V9H9v6H7Zm4-2V11H21v2H11Zm4-4V3h2V5h4V7H17V9H15ZM3,7V5H13V7H3Z"
+            />
+          </svg>
+        </button>
+      </header>
+      <dialog id="options-panel">
+        <div class="options-header">
+          <h2>Options</h2>
+          <button id="close-options" type="button">×</button>
+        </div>
+        <label class="option">
+          <span>
+            <strong>Show timer</strong>
+            <small>Display elapsed time above the board. Time will be tracked regardless of if shown.</small>
+          </span>
+          <input class="option-toggle" id="show-timer" type="checkbox" />
+        </label>
+        <label class="option">
+          <span>
+            <strong>Speedrun mode</strong>
+            <small>Track hundredths of a second and disable animations.</small>
+          </span>
+          <input class="option-toggle" id="speedrun" type="checkbox" />
+        </label>
+        <label class="option">
+          <span>
+            <strong>Hardcore mode</strong>
+            <small
+              >Forces you to use correct letters in the same spot, and present letters in different
+              spots.</small
+            >
+          </span>
+          <input class="option-toggle" id="hardcore-mode" type="checkbox" />
+        </label>
+        <label class="option">
+          <span>
+            <strong>Position switching</strong>
+            <small>Allows you to switch to other letter in same row to edit character.</small>
+          </span>
+          <input class="option-toggle" id="move-position" type="checkbox" />
+        </label>
+      </dialog>
+      <main>
+        <div id="menu">
+          <a data-link="" href="#/play?mode=daily" class="daily">NYT Daily</a>
+          <a data-link="" href="#/play?mode=infinite" class="infinite">Infinite</a>
+          <a data-link="" href="#/statistics" class="statistics">Statistics</a>
+        </div>
+        <section id="statistics-page">
+          <div class="statistics-filters">
+            <a data-link="" href="#/statistics" data-stat-filter="all" class="active">All</a>
+            <a data-link="" href="#/statistics?page=daily" data-stat-filter="daily">Daily</a>
+            <a data-link="" href="#/statistics?page=infinite" data-stat-filter="infinite">Infinite</a>
+          </div>
+          <div id="statistics-results"></div>
+          <div class="statistics-content"></div>
+        </section>
+        <dialog id="results">
+          <div class="results-content">
+            <div class="results-heading">
+              <div class="streak-container">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  height="24px"
+                  width="24px"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M6,14q0,1.3 0.53,2.46t1.5,2.04Q8,18.38 8,18.27q0-0.1 0-0.22q0-0.8 0.3-1.5t0.88-1.28L12,12.5l2.83,2.78q0.57,0.57 0.88,1.28t0.3,1.5q0,0.13 0,0.22q0,0.1-0.02,0.23q0.97-0.88 1.5-2.04T18,14q0-1.25-0.46-2.36T16.2,9.65q-0.5,0.33-1.05,0.49T14.03,10.3q-1.55,0-2.69-1.03T10.03,6.75Q9.05,7.57 8.3,8.46t-1.26,1.8T6.26,12.13T6,14Zm6,1.3l-1.42,1.4q-0.28,0.28-0.43,0.63Q10,17.68 10,18.05q0,0.8 0.59,1.38T12,20t1.41-0.57T14,18.05q0-0.4-0.15-0.74T13.43,16.7L12,15.3ZM12,3V6.3q0,0.85 0.59,1.42T14.03,8.3q0.45,0 0.84-0.19q0.39-0.19 0.69-0.56L16,7q1.85,1.05 2.93,2.92T20,14q0,3.35-2.32,5.68T12,22T6.33,19.68T4,14q0-3.23 2.16-6.13Q8.33,4.97 12,3Z"
+                  />
+                </svg>
+                <span id="streak">0</span>
+              </div>
+              <button id="close-results">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  height="24px"
+                  width="24px"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4L6.4,19Z"
+                  />
+                </svg>
+              </button>
+              <div id="results-subtitle"></div>
+              <h2 id="results-word"></h2>
+              <a id="results-dictionary" target="_blank" rel="noopener noreferrer">
+                <span>Dictionary</span>
+                <svg
+                  viewBox="0 0 16 16"
+                  width="13"
+                  height="13"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M9 2h5v5M14 2 7 9" />
+                  <path d="M12 9v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4" />
+                </svg>
+              </a>
+            </div>
+
+            <div class="results-stats">
+              <div><span>Total time</span><strong id="result-total">-</strong></div>
+              <div><span>Average guess</span><strong id="result-average">-</strong></div>
+              <div><span>Fastest guess</span><strong id="result-fastest">-</strong></div>
+              <div><span>Slowest guess</span><strong id="result-slowest">-</strong></div>
+              <div><span>First guess</span><strong id="result-first">-</strong></div>
+              <div><span>Guesses</span><strong id="result-guesses">-</strong></div>
+              <div><span>Unique letters</span><strong id="result-letters">-</strong></div>
+              <div><span>Favorite letter</span><strong id="result-favorite-letter">-</strong></div>
+            </div>
+
+            <div class="results-actions">
+              <a data-link="" href="#/" id="results-home">Home</a>
+              <a data-link="" href="#/play?mode=infinite&amp;" id="results-next"></a>
+              <button id="results-copy" type="button">Copy Result</button>
+            </div>
+          </div>
+        </dialog>
+
+        <div class="game">
+          <div id="meta">
+            <span>Time: </span>
+            <span id="time"></span>
+          </div>
+          <div id="grid">
+            <div class="row">
+              <div class="cell active" data-row="0" data-col="0"></div>
+              <div class="cell" data-row="0" data-col="1"></div>
+              <div class="cell" data-row="0" data-col="2"></div>
+              <div class="cell" data-row="0" data-col="3"></div>
+              <div class="cell" data-row="0" data-col="4"></div>
+            </div>
+            <div class="row">
+              <div class="cell" data-row="1" data-col="0"></div>
+              <div class="cell" data-row="1" data-col="1"></div>
+              <div class="cell" data-row="1" data-col="2"></div>
+              <div class="cell" data-row="1" data-col="3"></div>
+              <div class="cell" data-row="1" data-col="4"></div>
+            </div>
+            <div class="row">
+              <div class="cell" data-row="2" data-col="0"></div>
+              <div class="cell" data-row="2" data-col="1"></div>
+              <div class="cell" data-row="2" data-col="2"></div>
+              <div class="cell" data-row="2" data-col="3"></div>
+              <div class="cell" data-row="2" data-col="4"></div>
+            </div>
+            <div class="row">
+              <div class="cell" data-row="3" data-col="0"></div>
+              <div class="cell" data-row="3" data-col="1"></div>
+              <div class="cell" data-row="3" data-col="2"></div>
+              <div class="cell" data-row="3" data-col="3"></div>
+              <div class="cell" data-row="3" data-col="4"></div>
+            </div>
+            <div class="row">
+              <div class="cell" data-row="4" data-col="0"></div>
+              <div class="cell" data-row="4" data-col="1"></div>
+              <div class="cell" data-row="4" data-col="2"></div>
+              <div class="cell" data-row="4" data-col="3"></div>
+              <div class="cell" data-row="4" data-col="4"></div>
+            </div>
+            <div class="row">
+              <div class="cell" data-row="5" data-col="0"></div>
+              <div class="cell" data-row="5" data-col="1"></div>
+              <div class="cell" data-row="5" data-col="2"></div>
+              <div class="cell" data-row="5" data-col="3"></div>
+              <div class="cell" data-row="5" data-col="4"></div>
+            </div>
+          </div>
+        </div>
+        <div id="keyboard">
+          <div class="row">
+            <button class="key" data-key="Q">Q</button>
+            <button class="key" data-key="W">W</button>
+            <button class="key" data-key="E">E</button>
+            <button class="key" data-key="R">R</button>
+            <button class="key" data-key="T">T</button>
+            <button class="key" data-key="Y">Y</button>
+            <button class="key" data-key="U">U</button>
+            <button class="key" data-key="I">I</button>
+            <button class="key" data-key="O">O</button>
+            <button class="key" data-key="P">P</button>
+          </div>
+          <div class="row">
+            <button class="key" data-key="A">A</button>
+            <button class="key" data-key="S">S</button>
+            <button class="key" data-key="D">D</button>
+            <button class="key" data-key="F">F</button>
+            <button class="key" data-key="G">G</button>
+            <button class="key" data-key="H">H</button>
+            <button class="key" data-key="J">J</button>
+            <button class="key" data-key="K">K</button>
+            <button class="key" data-key="L">L</button>
+          </div>
+          <div class="row">
+            <button class="key" data-key="ENTER">ENT</button>
+            <button class="key" data-key="Z">Z</button>
+            <button class="key" data-key="X">X</button>
+            <button class="key" data-key="C">C</button>
+            <button class="key" data-key="V">V</button>
+            <button class="key" data-key="B">B</button>
+            <button class="key" data-key="N">N</button>
+            <button class="key" data-key="M">M</button>
+            <button class="key" data-key="BACKSPACE">DEL</button>
+          </div>
+        </div>
+      </main>
+    </xhtml:body>
+  </foreignObject>
+  <script><![CDATA[
+(function () {
+  var parts = location.hash.slice(2).split("?");
+  var page = parts[0];
+  var params = new URLSearchParams(parts[1] || "");
+  var mode = params.get("mode");
+  if (page) {
+    if (
+      ["play", "settings", "statistics"].indexOf(page) === -1 ||
+      (page === "play" && ["daily", "infinite"].indexOf(mode) === -1)
+    )
+      location.replace(location.pathname + location.search);
+    else document.documentElement.dataset.page = page;
+  } else document.documentElement.dataset.page = "";
+
+  var ns = "http://www.w3.org/1999/xhtml";
+  var body = document.querySelector("body");
+  var head = document.createElementNS(ns, "head");
+  body.prepend(head);
+
+  Object.defineProperty(document, "head", {
+    get: function () { return head; },
+    configurable: true
+  });
+  Object.defineProperty(document, "body", {
+    get: function () { return body; },
+    configurable: true
+  });
+
+  document.createElement = function (tag, options) {
+    return document.createElementNS(ns, tag, options);
+  };
+
+  function loadApp() {
+    var script = document.createElementNS(ns, "script");
+    script.setAttribute("type", "module");
+    script.setAttribute("src", "./app.js");
+    script.onload = function () {
+      document.dispatchEvent(new Event("DOMContentLoaded"));
+    };
+    body.appendChild(script);
+  }
+
+  if (document.readyState === "complete") {
+    loadApp();
+  } else {
+    window.addEventListener("load", loadApp, { once: true });
+  }
+})();
+  ]]></script>
+</svg>

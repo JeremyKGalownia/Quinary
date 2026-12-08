@@ -1,4 +1,4 @@
-// Reluctantly taken from ChatGPT, as I have no knowledge of Service Workers and do not want to spend the time on them (yet)
+// Reluctantly taken from Claude, as I have no knowledge of Service Workers and do not want to spend the time on them (yet)
 
 const CACHE = "website-cache-v2";
 
