@@ -27,7 +27,7 @@ function readObject(value) {
 function resolveSettings(configValue) {
 	let savedValue = null;
 	try {
-		savedValue = localStorage.getItem("quintet_settings");
+		savedValue = localStorage.getItem("quinary_settings");
 	} catch {}
 	const saved = readObject(savedValue);
 	const config = readObject(configValue ?? "{}");

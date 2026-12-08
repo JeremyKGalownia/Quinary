@@ -23,8 +23,8 @@ function buildCopyText(stats) {
 	const score = stats.won ? `${stats.guesses}/6` : "X/6";
 	const pattern = stats.guessPattern || "";
 
-	if (stats.gameMode === "daily") return `Quintet Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
-	return `Quintet Infinite\n${stats.word.toUpperCase()} - ${score}\n\n${pattern}`;
+	if (stats.gameMode === "daily") return `Quinary Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
+	return `Quinary Infinite\n${stats.word.toUpperCase()} - ${score}\n\n${pattern}`;
 }
 
 function formatPuzzleDate(date) {
