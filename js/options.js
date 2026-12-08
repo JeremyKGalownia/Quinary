@@ -22,7 +22,6 @@ function openOptions() {
 	speedrun.checked = rootData.speedrun === "true";
 	hardcore.checked = rootData.hardcore === "true";
     movePosition.checked = rootData.movePosition === "true";
-    console.log(actions)
 	actions.onOepn?.();
 	optionsPanel.showModal();
 }

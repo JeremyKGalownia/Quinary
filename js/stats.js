@@ -85,12 +85,12 @@ async function saveGameStats(stats) {
 	const { ...data } = stats;
 	const encoded = xor(JSON.stringify(data));
 	const check = await checksum(encoded);
-	localStorage.setItem("game_stats_beta", btoa(JSON.stringify({ data: encoded, check })));
+	localStorage.setItem("game_stats", btoa(JSON.stringify({ data: encoded, check })));
 }
 
 async function getGameStats() {
 	try {
-		const saved = localStorage.getItem("game_stats_beta");
+		const saved = localStorage.getItem("game_stats");
 		if (!saved) return createEmptyStats();
 
 		const raw = JSON.parse(atob(saved));

@@ -81,7 +81,7 @@ function saveGameProgress() {
 	};
 
 	try {
-		localStorage.setItem(`${mode}_progress_beta`, btoa(xor(JSON.stringify(saved))));
+		localStorage.setItem(`${mode}_progress`, btoa(xor(JSON.stringify(saved))));
 	} catch {}
 }
 
@@ -98,7 +98,7 @@ function getGameProgress(key) {
 function restoreGameProgress() {
 	let progress;
 	try {
-		progress = getGameProgress(`${mode}_progress_beta`);
+		progress = getGameProgress(`${mode}_progress`);
 	} catch {
 		return { ok: false };
 	}
@@ -325,7 +325,7 @@ async function handleKey(inputKey) {
 					elapsedMs: timer.getTimeMs(),
 					hardcore: hardcoreRun,
 				});
-				if (mode === "infinite") localStorage.removeItem("infinite_progress_beta");
+				if (mode === "infinite") localStorage.removeItem("infinite_progress");
 			}
 
 			if (mode === "daily" || !won) saveGameProgress();
