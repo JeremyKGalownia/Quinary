@@ -30,8 +30,8 @@
 
     .streak-container {
         position: absolute;
-        top: var(--pad);
-        left: var(--pad);
+        top: 0;
+        left: 0;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -53,6 +53,7 @@
         align-items: center;
         gap: 5px;
         margin-bottom: 20px;
+        position: relative;
 
         #results-subtitle {
             color: #888;
@@ -191,8 +192,8 @@
 
 #close-results {
     position: absolute;
-    top: var(--pad);
-    right: var(--pad);
+    top: 0;
+    right: 0;
     display: grid;
     place-content: center;
     width: 24px;
