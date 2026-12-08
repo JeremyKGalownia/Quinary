@@ -51,7 +51,19 @@ function displayResults(stats) {
 	resultsNext.textContent = stats.gameMode === "daily" ? "Play Infinite" : "Play Again";
 	resultsCopy.textContent = "Copy Result";
 
-	close.onclick = () => resultsPanel.close();
+	close.onclick = () => {
+		if (!resultsPanel.open || resultsPanel.classList.contains("closing")) return;
+		const onTransitionEnd = (event) => {
+			if (event.target !== results || event.propertyName !== "opacity") return;
+
+			resultsPanel.removeEventListener("transitionend", onTransitionEnd);
+			resultsPanel.close();
+			resultsPanel.classList.remove("closing");
+		};
+
+		resultsPanel.addEventListener("transitionend", onTransitionEnd);
+		resultsPanel.classList.add("closing");
+	};
 
 	resultsCopy.onclick = async () => {
 		try {
