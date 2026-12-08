@@ -15,15 +15,15 @@ const streak = document.getElementById("streak");
 const close = document.getElementById("close-results");
 
 function formatTime(ms) {
-	return Number.isFinite(ms) ? `${(ms / 1000).toFixed(2)}s` : "—";
+	return Number.isFinite(ms) ? `${(ms / 1000).toFixed(2)}s` : "-";
 }
 
 function buildCopyText(stats) {
 	const score = stats.won ? `${stats.guesses}/6` : "X/6";
 	const pattern = stats.guessPattern || "";
 
-	if (stats.gameMode === "daily") return `Winfinite Daily — ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
-	return `Winfinite Infinite\n${stats.word.toUpperCase()} — ${score}\n\n${pattern}`;
+	if (stats.gameMode === "daily") return `Winfinite Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
+	return `Winfinite Infinite\n${stats.word.toUpperCase()} - ${score}\n\n${pattern}`;
 }
 
 function formatPuzzleDate(date) {
