@@ -115,7 +115,7 @@ async function getGameStats() {
 	}
 }
 
-async function recordGame({ mode, puzzleDate, gameStatus, targetWord, guessData, elapsedMs }) {
+async function recordGame({ mode, puzzleDate, gameStatus, targetWord, guessData, elapsedMs, hardcore = false }) {
 	const old = await getGameStats();
 	const today = getLocalDateKey();
 	const date = mode === "daily" ? puzzleDate : today;
@@ -164,6 +164,7 @@ async function recordGame({ mode, puzzleDate, gameStatus, targetWord, guessData,
 		guessData: [...guessData],
 		elapsedMs,
 		status: gameStatus,
+		hardcore: hardcore === true,
 		completedAt: new Date().toISOString(),
 	};
 

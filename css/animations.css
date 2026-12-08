@@ -34,6 +34,15 @@
     }
 }
 
+@keyframes guess-error {
+
+    10%,
+    80% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
 @keyframes pop-in {
     0% {
         transform: scale(0.9);

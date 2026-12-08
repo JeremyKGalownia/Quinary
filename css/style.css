@@ -59,7 +59,7 @@
     }
 
     &:not([data-page="play"]) {
-        #keyboard, .game {
+        #keyboard, .game, #options-button {
             opacity: 0;
             display: none;
         }
@@ -87,7 +87,7 @@ body {
     align-items: center;
     flex-direction: column;
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.32s ease;
 }
 
 .correct {

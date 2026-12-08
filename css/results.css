@@ -3,7 +3,8 @@
     position: absolute;
     inset: 0;
     min-width: 100%;
-    min-height: 100%;
+    height: 100%;
+    max-height: 880px;
     overflow-y: auto;
     overscroll-behavior: contain;
     border: none;
@@ -14,16 +15,16 @@
     border: none;
     outline: none;
     transition: all 0.32s ease allow-discrete;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    padding: 24px;
 
     .results-content {
         width: min(100%, 400px);
         height: 100%;
         padding: 12px;
         display: flex;
-        justify-content: space-evenly;
+        justify-content: center;
         flex-direction: column;
     }
 
@@ -51,7 +52,7 @@
         flex-direction: column;
         align-items: center;
         gap: 5px;
-        margin-bottom: 20px;
+        margin-bottom: auto;
         position: relative;
 
         #results-subtitle {
@@ -132,7 +133,7 @@
         flex-direction: column;
         gap: 10px;
         width: min(95%, 240px);
-        margin: 20px auto 0;
+        margin: auto auto;
 
         button, a {
             display: grid;

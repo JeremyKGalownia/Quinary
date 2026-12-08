@@ -2,9 +2,10 @@ import { dailyWords } from "./js/data.js";
 import { initGame, newGame, stopGame, setSettings } from "./js/game.js";
 import { displayResults, closeResults } from "./js/results.js";
 import { showStatistics } from "./js/statistics.js";
+import "./js/options.js";
 
 const rootData = document.documentElement.dataset;
-const defaultSettings = { showTimer: true, speedrun: false, hardcore: false };
+const defaultSettings = { showTimer: true, speedrun: false, hardcore: false, movePosition: true };
 const label = document.getElementById("subname");
 let routeQueue = Promise.resolve();
 
@@ -26,7 +27,7 @@ function readObject(value) {
 function resolveSettings(configValue) {
 	let savedValue = null;
 	try {
-		savedValue = localStorage.getItem("settings");
+		savedValue = localStorage.getItem("winfinite_settings");
 	} catch {}
 	const saved = readObject(savedValue);
 	const config = readObject(configValue ?? "{}");
@@ -59,6 +60,7 @@ async function handleRoute() {
 		setSettings(settings);
 		rootData.showTimer = String(settings.showTimer);
 		rootData.speedrun = String(settings.speedrun);
+		rootData.hardcore = String(settings.hardcore);
 
 		const requestedDate = params.get("forceDate");
 		let forcedDate = null;
@@ -91,8 +93,8 @@ async function handleRoute() {
 		closeResults();
 		await stopPromise;
 	}
-	if(restoredRes) displayResults(restoredRes);
-	else closeResults()
+	if (restoredRes) displayResults(restoredRes);
+	else closeResults();
 	rootData.page = page;
 }
 

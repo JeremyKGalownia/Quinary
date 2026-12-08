@@ -165,6 +165,18 @@ async function renderContent(filter) {
 		),
 	);
 
+	const hardcoreGames = games.filter((game) => game.hardcore === true);
+	const hardcoreWins = hardcoreGames.filter((game) => game.status === "won");
+
+	content.append(
+		statSection("Hardcore", [
+			["Hardcore games played", String(hardcoreGames.length)],
+			["Hardcore wins", String(hardcoreWins.length)],
+			["Hardcore win rate", formatRate(hardcoreWins.length, hardcoreGames.length)],
+			["Average guesses", formatDecimal(average(hardcoreGames.map((game) => (game.guessData ?? []).length)))],
+		]),
+	);
+
 	if (filter !== "all") return;
 
 	content.append(

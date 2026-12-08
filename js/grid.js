@@ -1,4 +1,5 @@
 const gridEl = document.getElementById("grid");
+let errorTimeout = null;
 
 function initGrid(canSwitch = true, onSwitch = () => {}) {
 	gridEl.addEventListener("pointerdown", (event) => {
@@ -166,6 +167,17 @@ function resetGrid() {
 	gridEl.classList.remove("no-animate");
 }
 
+function showGuessError(message) {
+	clearTimeout(errorTimeout);
+	delete gridEl.dataset.error;
+	void gridEl.offsetWidth;
+	gridEl.dataset.error = message;
+	errorTimeout = setTimeout(() => {
+		delete gridEl.dataset.error;
+		errorTimeout = null;
+	}, 1500);
+}
+
 export {
 	initGrid,
 	setCellActive,
@@ -177,4 +189,5 @@ export {
 	resetGrid,
 	getCell,
 	fadeCells,
+	showGuessError
 };

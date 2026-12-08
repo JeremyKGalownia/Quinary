@@ -6,7 +6,6 @@ header {
     position: relative;
     width: 100%;
     --something: min((100vw - min(90vw, 52dvh, 480px)) / 2, 24px);
-
     padding-inline: var(--something);
     padding-block: min(var(--something), 24px);
     border-bottom: 1px solid var(--border-subtle);
@@ -61,10 +60,10 @@ header {
         place-content: center;
         color: var(--border-active);
         transition:
-            transform 0.15s ease;
+            scale 0.15s ease;
 
         &:active {
-            transform: scale(0.95);
+            scale: 0.98
         }
     }
 
@@ -81,14 +80,14 @@ header {
 
         transition:
             background-color 0.2s ease,
-            transform 0.15s ease;
+            scale 0.15s ease;
 
         &:hover {
             background: var(--surface-hover);
         }
 
         &:active {
-            transform: scale(0.95);
+            scale: 0.98;
         }
 
         &:focus-visible {
