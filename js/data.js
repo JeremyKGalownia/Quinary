@@ -1,4 +1,4 @@
-const xor = (text) => text.split("").map((char) => String.fromCharCode(char.charCodeAt(0) ^ 13)).join("");
+import { xor } from "./checker.js";
 
 async function getCached(key, url, version, maxAge = Infinity, obfuscate = false) {
 	let cached;

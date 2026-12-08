@@ -1,4 +1,11 @@
 // This, most regretably, was from ChatGPT. I do not want to learn another API only to use it once
+// I did make the simple ah xor tho
+
+const xor = (text) =>
+	text
+		.split("")
+		.map((char) => String.fromCharCode(char.charCodeAt(0) ^ 13))
+		.join("");
 
 async function checksum(data) {
 	const bytes = new TextEncoder().encode(JSON.stringify(data));
@@ -10,4 +17,4 @@ async function verifyChecksum(data, expected) {
 	return (await checksum(data)) === expected;
 }
 
-export { checksum, verifyChecksum };
+export { checksum, verifyChecksum, xor };

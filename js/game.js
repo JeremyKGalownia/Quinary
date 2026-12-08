@@ -15,6 +15,7 @@ import { initKeyboard, resetKeyboard, setKeyState } from "./keyboard.js";
 import { createTimer } from "./timer.js";
 import { getGameStats, recordGame } from "./stats.js";
 import { closeResults, displayResults } from "./results.js";
+import { xor } from "./checker.js";
 
 const settings = {
 	showTimer: true,
@@ -61,14 +62,24 @@ function saveGameProgress() {
 	};
 
 	try {
-		localStorage.setItem(`${mode}_progress_beta`, JSON.stringify(saved));
+		localStorage.setItem(`${mode}_progress_beta`, btoa(xor(JSON.stringify(saved))));
 	} catch {}
+}
+
+function getGameProgress(key) {
+	try {
+		const stored = JSON.parse(xor(atob(localStorage.getItem(key))));
+		if (!stored || typeof stored !== "object" || Array.isArray(stored)) return;
+		return stored;
+	} catch {
+		return;
+	}
 }
 
 function restoreGameProgress() {
 	let progress;
 	try {
-		progress = JSON.parse(localStorage.getItem(`${mode}_progress_beta`));
+		progress = getGameProgress(`${mode}_progress_beta`);
 	} catch {
 		return { ok: false };
 	}
@@ -375,7 +386,7 @@ async function newGame(gamemode, forcedDate = null, shouldFade = false) {
 	targetWord = "";
 	mode = gamemode;
 	puzzleDate = gamemode === "daily" ? (forcedDate ?? new Date().toLocaleDateString("en-CA")) : null;
-	allStats = await getGameStats();
+	allStats = getGameStats();
 
 	isPlaying = true;
 	gameStatus = "playing";
@@ -392,7 +403,7 @@ async function newGame(gamemode, forcedDate = null, shouldFade = false) {
 	});
 	gameRouteActive = true;
 
-	const restored = restoreGameProgress();
+	const restored = await restoreGameProgress();
 
 	if (restored.ok && shouldFade && gameStatus === "playing") {
 		const gridEl = document.getElementById("grid");

@@ -1,10 +1,4 @@
-import { checksum, verifyChecksum } from "./checker.js";
-
-const xor = (text) =>
-	text
-		.split("")
-		.map((char) => String.fromCharCode(char.charCodeAt(0) ^ 43))
-		.join("");
+import { checksum, verifyChecksum, xor } from "./checker.js";
 
 function getLocalDateKey(date = new Date()) {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -29,8 +23,8 @@ function getGameDate(game) {
 function latestGameDate(games, predicate = () => true, sortByDate = false) {
 	const matching = games.filter((game) => game && predicate(game));
 	matching.sort((a, b) => {
-		const aKey = sortByDate ? getGameDate(a) ?? "" : a.completedAt ?? getGameDate(a) ?? "";
-		const bKey = sortByDate ? getGameDate(b) ?? "" : b.completedAt ?? getGameDate(b) ?? "";
+		const aKey = sortByDate ? (getGameDate(a) ?? "") : (a.completedAt ?? getGameDate(a) ?? "");
+		const bKey = sortByDate ? (getGameDate(b) ?? "") : (b.completedAt ?? getGameDate(b) ?? "");
 		return String(aKey).localeCompare(String(bKey));
 	});
 	return matching.length ? getGameDate(matching.at(-1)) : null;
@@ -72,45 +66,23 @@ function normalizeStats(saved) {
 		...saved,
 		daily,
 		infinite,
-		playedStreak: normalizeStreak(
-			saved?.playedStreak,
-			"lastPlayed",
-			latestGameDate(allGames),
-		),
-		dailyStreak: normalizeStreak(
-			saved?.dailyStreak,
-			"lastWon",
-			latestGameDate(daily, wins, true),
-		),
-		infiniteStreak: normalizeStreak(
-			saved?.infiniteStreak,
-			"lastWon",
-			latestGameDate(infinite, wins),
-		),
-		winStreak: normalizeStreak(
-			saved?.winStreak,
-			"lastWon",
-			latestGameDate(allGames, wins),
-		),
+		playedStreak: normalizeStreak(saved?.playedStreak, "lastPlayed", latestGameDate(allGames)),
+		dailyStreak: normalizeStreak(saved?.dailyStreak, "lastWon", latestGameDate(daily, wins, true)),
+		infiniteStreak: normalizeStreak(saved?.infiniteStreak, "lastWon", latestGameDate(infinite, wins)),
+		winStreak: normalizeStreak(saved?.winStreak, "lastWon", latestGameDate(allGames, wins)),
 	};
 
-	if (
-		stats.playedStreak.lastPlayed &&
-		daysBetweenCalendarDates(today, stats.playedStreak.lastPlayed) > 1
-	)
+	if (stats.playedStreak.lastPlayed && daysBetweenCalendarDates(today, stats.playedStreak.lastPlayed) > 1)
 		stats.playedStreak.current = 0;
 
-	if (
-		stats.dailyStreak.lastWon &&
-		daysBetweenCalendarDates(today, stats.dailyStreak.lastWon) > 1
-	)
+	if (stats.dailyStreak.lastWon && daysBetweenCalendarDates(today, stats.dailyStreak.lastWon) > 1)
 		stats.dailyStreak.current = 0;
 
 	return stats;
 }
 
 async function saveGameStats(stats) {
-	const { ok, ...data } = stats;
+	const { ...data } = stats;
 	const encoded = xor(JSON.stringify(data));
 	const check = await checksum(encoded);
 	localStorage.setItem("game_stats_beta", btoa(JSON.stringify({ data: encoded, check })));
@@ -130,15 +102,12 @@ async function getGameStats() {
 
 		const stats = normalizeStats(stored);
 		const streakKeys = ["playedStreak", "dailyStreak", "infiniteStreak", "winStreak"];
-		const needsMigration = streakKeys.some(
-			(key) => JSON.stringify(stored[key] ?? null) !== JSON.stringify(stats[key]),
-		);
+		const needsUpate = streakKeys.some((key) => JSON.stringify(stored[key] ?? null) !== JSON.stringify(stats[key]));
 
-		if (needsMigration) {
+		if (needsUpate)
 			try {
 				await saveGameStats(stats);
 			} catch {}
-		}
 
 		return { ...stats, ok: true };
 	} catch {
