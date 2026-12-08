@@ -14,7 +14,7 @@ import {
 import { initKeyboard, resetKeyboard, setKeyState } from "./keyboard.js";
 import { createTimer } from "./timer.js";
 import { getGameStats, recordGame } from "./stats.js";
-import { displayResults } from "./results.js";
+import { closeResults, displayResults } from "./results.js";
 
 const settings = {
 	showTimer: true,
@@ -201,7 +201,7 @@ async function proccessKeyQueue() {
 function getResults() {
 	const rawTimes = guessData?.map(({ elapsedMs }) => elapsedMs) ?? [];
 	const times = rawTimes.map((time, index) => time - (index ? rawTimes[index - 1] : 0));
-
+	const letters = guessData.flatMap(({ word }) => [...word.toUpperCase()]);
 	return {
 		word: targetWord,
 		date: mode === "daily" ? puzzleDate : null,
@@ -214,7 +214,20 @@ function getResults() {
 		slowestGuessMs: guessData.length ? Math.max(...times) : null,
 		firstGuessMs: times[0] ?? null,
 		guesses: guessData.length,
-		lettersUsed: new Set(guessData.flatMap(({ word }) => [...word.toUpperCase()])),
+		lettersUsed: new Set(letters),
+		favoriteLetter: ((letters) => {
+			if (!letters.length) return "-";
+			const counts = {};
+			const maxed = { letter: "", count: 0 };
+			for (const letter of letters) {
+				counts[letter] = (counts[letter] || 0) + 1;
+				if (counts[letter] > maxed.count || (counts[letter] === maxed.count && letter < maxed.letter)) {
+					maxed.letter = letter;
+					maxed.count = counts[letter];
+				}
+			}
+			return maxed.letter;
+		})(letters),
 		streak: allStats?.[`${mode}Streak`]?.current,
 		hardcore: settings.hardcore,
 	};
@@ -356,6 +369,7 @@ function initGame() {
 }
 
 async function newGame(gamemode, forcedDate = null, shouldFade = false) {
+	closeResults();
 	await stopGame(shouldFade);
 
 	targetWord = "";
@@ -379,11 +393,19 @@ async function newGame(gamemode, forcedDate = null, shouldFade = false) {
 	gameRouteActive = true;
 
 	const restored = restoreGameProgress();
+
 	if (restored.ok && shouldFade && gameStatus === "playing") {
 		const gridEl = document.getElementById("grid");
 		gridEl.classList.remove("restoring");
-		void gridEl.offsetWidth;
 		gridEl.classList.add("restoring");
+		try {
+			const fades = gridEl
+				.getAnimations({ subtree: true })
+				.filter((animation) => animation.animationName === "fade-cells");
+			await Promise.all(fades.map((animation) => animation.finished.catch(() => {})));
+		} finally {
+			gridEl.classList.remove("restoring");
+		}
 	}
 
 	if (restored.ok && gameStatus !== "playing") return getResults();

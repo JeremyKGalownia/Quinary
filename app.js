@@ -1,11 +1,11 @@
 import { dailyWords } from "./js/data.js";
 import { initGame, newGame, stopGame, setSettings } from "./js/game.js";
-import { displayResults } from "./js/results.js";
+import { displayResults, closeResults } from "./js/results.js";
 import { showStatistics } from "./js/statistics.js";
 
 const rootData = document.documentElement.dataset;
 const defaultSettings = { showTimer: true, speedrun: false, hardcore: false };
-const label = document.getElementById("subname")
+const label = document.getElementById("subname");
 let routeQueue = Promise.resolve();
 
 function isDateKey(value) {
@@ -42,7 +42,6 @@ function resolveSettings(configValue) {
 async function handleRoute() {
 	const results = document.getElementById("results");
 	const shouldFade = results.open;
-	results.close();
 	const [page, query = ""] = location.hash.slice(2).split("?");
 	const params = new URLSearchParams(query);
 	const mode = params.get("mode");
@@ -82,16 +81,18 @@ async function handleRoute() {
 		}
 		label.textContent = mode === "daily" ? "Daily" : "Infinite";
 		restoredRes = await newGame(mode, forcedDate, shouldFade);
-	} else if(page === "statistics") {
+	} else if (page === "statistics") {
 		label.textContent = "Statistics";
 		showStatistics();
 	} else {
 		const stopPromise = stopGame(shouldFade);
 		rootData.page = page;
 		label.textContent = "Home";
+		closeResults();
 		await stopPromise;
 	}
 	if(restoredRes) displayResults(restoredRes);
+	else closeResults()
 	rootData.page = page;
 }
 

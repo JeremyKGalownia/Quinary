@@ -14,7 +14,6 @@
     border: none;
     outline: none;
     transition: all 0.32s ease allow-discrete;
-    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -166,6 +165,7 @@
     &[open] {
         opacity: 1;
         transform: none;
+        display: flex;
     }
 
     &::backdrop {

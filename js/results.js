@@ -11,6 +11,7 @@ const resultsGuesses = document.getElementById("result-guesses");
 const resultsLetters = document.getElementById("result-letters");
 const resultsCopy = document.getElementById("results-copy");
 const resultsNext = document.getElementById("results-next");
+const resultsFavoriteLetter = document.getElementById("result-favorite-letter");
 const streak = document.getElementById("streak");
 const close = document.getElementById("close-results");
 
@@ -49,21 +50,10 @@ function displayResults(stats) {
 	resultsGuesses.textContent = `${stats.guesses} / 6`;
 	resultsLetters.textContent = `${stats.lettersUsed.size} / 26`;
 	resultsNext.textContent = stats.gameMode === "daily" ? "Play Infinite" : "Play Again";
+	resultsFavoriteLetter.textContent = stats.favoriteLetter;
 	resultsCopy.textContent = "Copy Result";
 
-	close.onclick = () => {
-		if (!resultsPanel.open || resultsPanel.classList.contains("closing")) return;
-		const onTransitionEnd = (event) => {
-			if (event.target !== results || event.propertyName !== "opacity") return;
-
-			resultsPanel.removeEventListener("transitionend", onTransitionEnd);
-			resultsPanel.close();
-			resultsPanel.classList.remove("closing");
-		};
-
-		resultsPanel.addEventListener("transitionend", onTransitionEnd);
-		resultsPanel.classList.add("closing");
-	};
+	close.onclick = () => closeResults();
 
 	resultsCopy.onclick = async () => {
 		try {
@@ -73,4 +63,25 @@ function displayResults(stats) {
 	if (!resultsPanel.open) resultsPanel.showModal();
 }
 
-export { displayResults };
+async function closeResults() {
+	return new Promise((resolve) => {
+		if (!resultsPanel.open || resultsPanel.classList.contains("closing")) {
+			resolve();
+			return;
+		}
+
+		const onTransitionEnd = (event) => {
+			if (event.target !== results || event.propertyName !== "opacity" || event.psuedoElement === "") return;
+
+			resultsPanel.removeEventListener("transitionend", onTransitionEnd);
+			resultsPanel.close();
+			resultsPanel.classList.remove("closing");
+			resolve();
+		};
+
+		resultsPanel.addEventListener("transitionend", onTransitionEnd);
+		resultsPanel.classList.add("closing");
+	});
+}
+
+export { displayResults, closeResults };
