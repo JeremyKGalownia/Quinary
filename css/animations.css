@@ -1,0 +1,130 @@
+@keyframes guess-error {
+
+    10%,
+    80% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes flip {
+    0% {
+        background-color: transparent;
+        border-color: var(--start-border);
+    }
+
+    25% {
+        border-color: var(--border);
+    }
+
+    49% {
+        background-color: transparent;
+        border-color: var(--border);
+    }
+
+    50% {
+        rotate: x 90deg;
+        background-color: var(--tile-color);
+        border-color: var(--tile-color);
+    }
+
+    100% {
+        background-color: var(--tile-color);
+        border-color: var(--tile-color);
+    }
+}
+
+@keyframes guess-error {
+
+    10%,
+    80% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+@keyframes pop-in {
+    0% {
+        transform: scale(0.9);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+@keyframes bounce {
+    20% {
+        translate: 0 0;
+    }
+
+    40% {
+        translate: 0 -30px;
+    }
+
+    55% {
+        translate: 0 20px;
+    }
+
+    75% {
+        translate: 0 -10px;
+    }
+}
+
+@keyframes shake {
+
+    10%,
+    90% {
+        transform: translateX(-2px);
+    }
+
+    20%,
+    80% {
+        transform: translateX(3px);
+    }
+
+    30%,
+    50%,
+    70% {
+        transform: translateX(-5px);
+    }
+
+    40%,
+    60% {
+        transform: translateX(5px);
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes fade-cells {
+    from {
+        background-color: var(--tile-color, transparent);
+        border-color: var(--tile-color, var(--start-border));
+        color: var(--txt)
+    }
+
+    to {
+        background-color: transparent;
+        border-color: var(--border);
+        color: transparent
+    }
+}
+
+@keyframes fade-cell-text {
+    from {
+        color: var(--txt);
+    }
+
+    to {
+        color: var(--bg);
+    }
+}

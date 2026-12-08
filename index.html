@@ -1,33 +1,45 @@
 <!doctype html>
-<html lang="en" data-loaded="false">
+<html lang="en">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Winfinite - Infinite Wordle</title>
-		<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
-		<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
-		<link rel="shortcut icon" href="/favicon/favicon.ico" />
-		<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+		<link rel="icon" type="image/png" href="./favicon/favicon-96x96.png" sizes="96x96" />
+		<link rel="icon" type="image/svg+xml" href="./favicon/favicon.svg" />
+		<link rel="shortcut icon" href="./favicon/favicon.ico" />
+		<link rel="apple-touch-icon" sizes="180x180" href="./favicon/apple-touch-icon.png" />
 		<meta name="apple-mobile-web-app-title" content="Winfinite" />
+		<link rel="manifest" href="./favicon/site.webmanifest" />
+		<link rel="stylesheet" href="./css/reset.css" />
+		<link rel="stylesheet" href="./css/style.css" />
+		<link rel="stylesheet" href="./css/animations.css" />
+		<link rel="stylesheet" href="./css/header.css" />
+		<link rel="stylesheet" href="./css/menu.css" />
+		<link rel="stylesheet" href="./css/game.css" />
+		<link rel="stylesheet" href="./css/meta.css" />
+		<link rel="stylesheet" href="./css/results.css" />
+		<link rel="stylesheet" href="./css/statistics.css" />
+		<link rel="stylesheet" href="./css/options.css" />
+
 		<script>
-			const params = new URLSearchParams(location.search);
-			const root = document.documentElement;
-			root.dataset.page = ["daily", "infinite"].find((page) => params.has(page)) ?? "home";
-			root.dataset.ready = "false";
-			if (params.has("speedrun")) root.dataset.speedrun = "true";
-			root.dataset.showTimer = localStorage.getItem("show_timer") !== "false";
-			root.dataset.hardcore = localStorage.getItem("hardcore") === "true";
-			if (params.has("cleardaily")) localStorage.removeItem("daily_progress");
+			const [page, query = ""] = location.hash.slice(2).split("?");
+			const params = new URLSearchParams(query);
+			const mode = params.get("mode");
+			if (page) {
+				if (
+					!["play", "settings", "statistics"].includes(page) ||
+					(page === "play" && !["daily", "infinite"].includes(mode))
+				)
+					location.replace("/");
+				else document.documentElement.dataset.page = page;
+			} else document.documentElement.dataset.page = "";
 		</script>
-		<link rel="preload" href="./clear-sans/ClearSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="./clear-sans/ClearSans-Medium.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="manifest" href="/favicon/site.webmanifest" />
-		<link rel="stylesheet" href="./style.css" />
 	</head>
 	<body>
 		<header>
-			<a href="/" id="home" data-link><img src="./favicon/favicon.svg" alt="Winfinite logo" /></a>
-			<span id="name">Winfinite</span>
+			<a href="/" data-link><img src="./favicon/favicon.svg" alt="Winfinite logo" /></a>
+			<div class="namestuff"><span id="name">Winfinite</span><span id="subname"></span></div>
+
 			<button id="options-button" type="button">
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -50,7 +62,7 @@
 			<label class="option">
 				<span>
 					<strong>Show timer</strong>
-					<small>Display elapsed time above the board.</small>
+					<small>Display elapsed time above the board. Time will be tracked regardless of if shown.</small>
 				</span>
 				<input class="option-toggle" id="show-timer" type="checkbox" />
 			</label>
@@ -64,63 +76,108 @@
 			<label class="option">
 				<span>
 					<strong>Hardcore mode</strong>
-					<small>Keep green letters fixed and reuse yellow letters.</small>
+					<small
+						>Forces you to use correct letters in the same spot, and present letters in different
+						spots.</small
+					>
 				</span>
-				<input class="option-toggle" id="hardcore" type="checkbox" />
+				<input class="option-toggle" id="hardcore-mode" type="checkbox" />
 			</label>
-			<button id="all-settings" class="all-settings" type="button">
+			<label class="option">
+				<span>
+					<strong>Position switching</strong>
+					<small>Allows you to switch to other letter in same row to edit character.</small>
+				</span>
+				<input class="option-toggle" id="move-position" type="checkbox" />
+			</label>
+			<!-- <button id="all-settings" class="all-settings" type="button">
 				<span>All settings</span>
-			</button>
-		</dialog>
-		<dialog id="results-panel">
-			<div class="results-content">
-				<div class="results-heading">
-					<div id="results-title"></div>
-					<div id="results-subtitle"></div>
-					<h2 id="results-word"></h2>
-					<a id="results-dictionary" target="_blank" rel="noopener noreferrer">
-						<span>Dictionary</span>
-						<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M9 2h5v5M14 2 7 9" />
-							<path d="M12 9v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4" />
-						</svg>
-					</a>
-				</div>
-
-				<div class="results-stats">
-					<div class="result-stat"><span>Total time</span><strong id="result-total">—</strong></div>
-					<div class="result-stat"><span>Average guess</span><strong id="result-average">—</strong></div>
-					<div class="result-stat"><span>Fastest guess</span><strong id="result-fastest">—</strong></div>
-					<div class="result-stat"><span>Slowest guess</span><strong id="result-slowest">—</strong></div>
-					<div class="result-stat"><span>First guess</span><strong id="result-first">—</strong></div>
-					<div class="result-stat"><span>Guesses</span><strong id="result-guesses">—</strong></div>
-					<div class="result-stat"><span>Unique letters</span><strong id="result-letters">—</strong></div>
-					<div class="result-stat"><span>Mode</span><strong id="result-mode">—</strong></div>
-				</div>
-
-				<div class="results-actions">
-					<button id="results-copy" class="results-copy" type="button">Copy Result</button>
-					<button id="results-next" class="results-primary" type="button"></button>
-					<button id="results-home" class="results-secondary" type="button">Home</button>
-				</div>
-			</div>
+			</button> -->
 		</dialog>
 		<main>
 			<div id="menu">
-				<a data-link href="?daily" class="daily">NYT Daily</a>
-				<a data-link href="?infinite" class="infinite">Infinite</a>
-				<a data-link href="?statistics" class="statistics">Statistics</a>
+				<a data-link href="#/play?mode=daily" class="daily">NYT Daily</a>
+				<a data-link href="#/play?mode=infinite" class="infinite">Infinite</a>
+				<a data-link href="#/statistics" class="statistics">Statistics</a>
 			</div>
 			<section id="statistics-page">
-				<div class="statistics-content">
-					<div class="statistics-filters">
-						<button type="button" data-stat-filter="all" class="active">All</button>
-						<button type="button" data-stat-filter="daily">Daily</button>
-						<button type="button" data-stat-filter="infinite">Infinite</button>
-					</div>
-					<div id="statistics-results"></div>
+				<div class="statistics-filters">
+					<a data-link href="#/statistics" data-stat-filter="all" class="active">All</a>
+					<a data-link href="#/statistics?page=daily" data-stat-filter="daily">Daily</a>
+					<a data-link href="#/statistics?page=infinite" data-stat-filter="infinite">Infinite</a>
 				</div>
+				<div id="statistics-results"></div>
+				<div class="statistics-content"></div>
 			</section>
+			<dialog id="results">
+				<div class="results-content">
+					<div class="results-heading">
+						<div class="streak-container">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								height="24px"
+								width="24px"
+								fill="currentColor"
+							>
+								<path
+									d="M6,14q0,1.3 0.53,2.46t1.5,2.04Q8,18.38 8,18.27q0-0.1 0-0.22q0-0.8 0.3-1.5t0.88-1.28L12,12.5l2.83,2.78q0.57,0.57 0.88,1.28t0.3,1.5q0,0.13 0,0.22q0,0.1-0.02,0.23q0.97-0.88 1.5-2.04T18,14q0-1.25-0.46-2.36T16.2,9.65q-0.5,0.33-1.05,0.49T14.03,10.3q-1.55,0-2.69-1.03T10.03,6.75Q9.05,7.57 8.3,8.46t-1.26,1.8T6.26,12.13T6,14Zm6,1.3l-1.42,1.4q-0.28,0.28-0.43,0.63Q10,17.68 10,18.05q0,0.8 0.59,1.38T12,20t1.41-0.57T14,18.05q0-0.4-0.15-0.74T13.43,16.7L12,15.3ZM12,3V6.3q0,0.85 0.59,1.42T14.03,8.3q0.45,0 0.84-0.19q0.39-0.19 0.69-0.56L16,7q1.85,1.05 2.93,2.92T20,14q0,3.35-2.32,5.68T12,22T6.33,19.68T4,14q0-3.23 2.16-6.13Q8.33,4.97 12,3Z"
+								/>
+							</svg>
+							<span id="streak">0</span>
+						</div>
+						<button id="close-results">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								height="24px"
+								width="24px"
+								fill="currentColor"
+							>
+								<path
+									d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4L6.4,19Z"
+								/>
+							</svg>
+						</button>
+						<div id="results-subtitle"></div>
+						<h2 id="results-word"></h2>
+						<a id="results-dictionary" target="_blank" rel="noopener noreferrer">
+							<span>Dictionary</span>
+							<svg
+								viewBox="0 0 16 16"
+								width="13"
+								height="13"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.6"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<path d="M9 2h5v5M14 2 7 9" />
+								<path d="M12 9v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4" />
+							</svg>
+						</a>
+					</div>
+
+					<div class="results-stats">
+						<div><span>Total time</span><strong id="result-total">-</strong></div>
+						<div><span>Average guess</span><strong id="result-average">-</strong></div>
+						<div><span>Fastest guess</span><strong id="result-fastest">-</strong></div>
+						<div><span>Slowest guess</span><strong id="result-slowest">-</strong></div>
+						<div><span>First guess</span><strong id="result-first">-</strong></div>
+						<div><span>Guesses</span><strong id="result-guesses">-</strong></div>
+						<div><span>Unique letters</span><strong id="result-letters">-</strong></div>
+						<div><span>Favorite letter</span><strong id="result-favorite-letter">-</strong></div>
+					</div>
+
+					<div class="results-actions">
+						<a data-link href="#/" id="results-home">Home</a>
+						<a data-link href="#/play?mode=infinite&" id="results-next"></a>
+						<button id="results-copy" type="button">Copy Result</button>
+					</div>
+				</div>
+			</dialog>
+
 			<div class="game">
 				<div id="meta">
 					<span>Time: </span>
@@ -128,50 +185,49 @@
 				</div>
 				<div id="grid">
 					<div class="row">
-						<div class="cell active" data-col="0" data-row="0"></div>
-						<div class="cell" data-col="1" data-row="0"></div>
-						<div class="cell" data-col="2" data-row="0"></div>
-						<div class="cell" data-col="3" data-row="0"></div>
-						<div class="cell" data-col="4" data-row="0"></div>
+						<div class="cell active" data-row="0" data-col="0"></div>
+						<div class="cell" data-row="0" data-col="1"></div>
+						<div class="cell" data-row="0" data-col="2"></div>
+						<div class="cell" data-row="0" data-col="3"></div>
+						<div class="cell" data-row="0" data-col="4"></div>
 					</div>
 					<div class="row">
-						<div class="cell" data-col="0" data-row="1"></div>
-						<div class="cell" data-col="1" data-row="1"></div>
-						<div class="cell" data-col="2" data-row="1"></div>
-						<div class="cell" data-col="3" data-row="1"></div>
-						<div class="cell" data-col="4" data-row="1"></div>
+						<div class="cell" data-row="1" data-col="0"></div>
+						<div class="cell" data-row="1" data-col="1"></div>
+						<div class="cell" data-row="1" data-col="2"></div>
+						<div class="cell" data-row="1" data-col="3"></div>
+						<div class="cell" data-row="1" data-col="4"></div>
 					</div>
 					<div class="row">
-						<div class="cell" data-col="0" data-row="2"></div>
-						<div class="cell" data-col="1" data-row="2"></div>
-						<div class="cell" data-col="2" data-row="2"></div>
-						<div class="cell" data-col="3" data-row="2"></div>
-						<div class="cell" data-col="4" data-row="2"></div>
+						<div class="cell" data-row="2" data-col="0"></div>
+						<div class="cell" data-row="2" data-col="1"></div>
+						<div class="cell" data-row="2" data-col="2"></div>
+						<div class="cell" data-row="2" data-col="3"></div>
+						<div class="cell" data-row="2" data-col="4"></div>
 					</div>
 					<div class="row">
-						<div class="cell" data-col="0" data-row="3"></div>
-						<div class="cell" data-col="1" data-row="3"></div>
-						<div class="cell" data-col="2" data-row="3"></div>
-						<div class="cell" data-col="3" data-row="3"></div>
-						<div class="cell" data-col="4" data-row="3"></div>
+						<div class="cell" data-row="3" data-col="0"></div>
+						<div class="cell" data-row="3" data-col="1"></div>
+						<div class="cell" data-row="3" data-col="2"></div>
+						<div class="cell" data-row="3" data-col="3"></div>
+						<div class="cell" data-row="3" data-col="4"></div>
 					</div>
 					<div class="row">
-						<div class="cell" data-col="0" data-row="4"></div>
-						<div class="cell" data-col="1" data-row="4"></div>
-						<div class="cell" data-col="2" data-row="4"></div>
-						<div class="cell" data-col="3" data-row="4"></div>
-						<div class="cell" data-col="4" data-row="4"></div>
+						<div class="cell" data-row="4" data-col="0"></div>
+						<div class="cell" data-row="4" data-col="1"></div>
+						<div class="cell" data-row="4" data-col="2"></div>
+						<div class="cell" data-row="4" data-col="3"></div>
+						<div class="cell" data-row="4" data-col="4"></div>
 					</div>
 					<div class="row">
-						<div class="cell" data-col="0" data-row="5"></div>
-						<div class="cell" data-col="1" data-row="5"></div>
-						<div class="cell" data-col="2" data-row="5"></div>
-						<div class="cell" data-col="3" data-row="5"></div>
-						<div class="cell" data-col="4" data-row="5"></div>
+						<div class="cell" data-row="5" data-col="0"></div>
+						<div class="cell" data-row="5" data-col="1"></div>
+						<div class="cell" data-row="5" data-col="2"></div>
+						<div class="cell" data-row="5" data-col="3"></div>
+						<div class="cell" data-row="5" data-col="4"></div>
 					</div>
 				</div>
 			</div>
-
 			<div id="keyboard">
 				<div class="row">
 					<button class="key" data-key="Q">Q</button>
@@ -212,6 +268,6 @@
 			</div>
 		</main>
 
-		<script src="./script.js" type="module"></script>
+		<script type="module" src="./app.js"></script>
 	</body>
 </html>
