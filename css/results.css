@@ -179,6 +179,15 @@
         opacity: 1;
     }
 
+    &[open].closing {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    &[open].closing::backdrop {
+        opacity: 0;
+    }
+
     @starting-style {
         &[open] {
             opacity: 0;
