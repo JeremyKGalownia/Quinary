@@ -4,9 +4,7 @@ Winfinite is a browser-based Wordle clone built with vanilla HTML, CSS, and Java
 
 ## Play
 
-**Main website:** https://winfinite.pages.dev
-
-~~**Backup SVG:** https://cdn.jsdelivr.net/gh/JeremyKGalownia/Winfinite@main/index.svg~~
+**Website:** https://beta.winfinite.pages.dev
 
 The main website is the primary way to play. The SVG is an alternative entry point for when the website is blocked or unavailable (a school firewall, for instance).
 
