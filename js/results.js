@@ -11,7 +11,7 @@ const resultsGuesses = document.getElementById("result-guesses");
 const resultsLetters = document.getElementById("result-letters");
 const resultsCopy = document.getElementById("results-copy");
 const resultsNext = document.getElementById("results-next");
-const resultsFavoriteLetter = document.getElementById("result-favorite-letter");
+const resultsMode = document.getElementById("result-mode");
 const streak = document.getElementById("streak");
 const close = document.getElementById("close-results");
 
@@ -23,8 +23,8 @@ function buildCopyText(stats) {
 	const score = stats.won ? `${stats.guesses}/6` : "X/6";
 	const pattern = stats.guessPattern || "";
 
-	if (stats.gameMode === "daily") return `Quinary Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
-	return `Quinary Infinite\n${stats.word.toUpperCase()} - ${score}\n\n${pattern}`;
+	if (stats.gameMode === "daily") return `Quintet Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
+	return `Quintet Infinite\n${stats.word.toUpperCase()} - ${score}\n\n${pattern}`;
 }
 
 function formatPuzzleDate(date) {
@@ -50,7 +50,7 @@ function displayResults(stats) {
 	resultsGuesses.textContent = `${stats.guesses} / 6`;
 	resultsLetters.textContent = `${stats.lettersUsed.size} / 26`;
 	resultsNext.textContent = stats.gameMode === "daily" ? "Play Infinite" : "Play Again";
-	resultsFavoriteLetter.textContent = stats.favoriteLetter;
+	resultsMode.textContent = stats.hardcoreRun? "Hardcore" : "Regular";
 	resultsCopy.textContent = "Copy Result";
 
 	close.onclick = () => closeResults();
