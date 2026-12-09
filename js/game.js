@@ -426,7 +426,7 @@ function setSettings(newSettings) {
 	}
 
 	try {
-		localStorage.setItem("quintet_settings", JSON.stringify(settings));
+		localStorage.setItem("quinary_settings", JSON.stringify(settings));
 	} catch {}
 }
 
@@ -445,7 +445,7 @@ function onSwitch(dir, absolute = false) {
 
 function initGame() {
 	try {
-		const settings = JSON.parse(localStorage.getItem("quintet_settings"));
+		const settings = JSON.parse(localStorage.getItem("quinary_settings"));
 		for (const [setting, value] of Object.entries(settings)) rootData[setting] = value;
 	} catch {}
 	initKeyboard(enqueuKey, onSwitch);
