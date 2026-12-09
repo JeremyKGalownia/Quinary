@@ -239,7 +239,6 @@ function getResults() {
 	const rawTimes = guessData?.map(({ elapsedMs }) => elapsedMs) ?? [];
 	const times = rawTimes.map((time, index) => time - (index ? rawTimes[index - 1] : 0));
 	const letters = guessData.flatMap(({ word }) => [...word.toUpperCase()]);
-
 	return {
 		word: targetWord,
 		date: mode === "daily" ? puzzleDate : null,
@@ -253,19 +252,19 @@ function getResults() {
 		firstGuessMs: times[0] ?? null,
 		guesses: guessData.length,
 		lettersUsed: new Set(letters),
-		favoriteLetter: ((letters) => {
-			if (!letters.length) return "-";
-			const counts = {};
-			const maxed = { letter: "", count: 0 };
-			for (const letter of letters) {
-				counts[letter] = (counts[letter] || 0) + 1;
-				if (counts[letter] > maxed.count || (counts[letter] === maxed.count && letter < maxed.letter)) {
-					maxed.letter = letter;
-					maxed.count = counts[letter];
-				}
-			}
-			return maxed.letter;
-		})(letters),
+		// favoriteLetter: ((letters) => {
+		// 	if (!letters.length) return "-";
+		// 	const counts = {};
+		// 	const maxed = { letter: "", count: 0 };
+		// 	for (const letter of letters) {
+		// 		counts[letter] = (counts[letter] || 0) + 1;
+		// 		if (counts[letter] > maxed.count || (counts[letter] === maxed.count && letter < maxed.letter)) {
+		// 			maxed.letter = letter;
+		// 			maxed.count = counts[letter];
+		// 		}
+		// 	}
+		// 	return maxed.letter;
+		// })(letters),
 		streak: allStats?.[`${mode}Streak`]?.current,
 		hardcore: hardcoreRun,
 	};
@@ -427,7 +426,7 @@ function setSettings(newSettings) {
 	}
 
 	try {
-		localStorage.setItem("quinary_settings", JSON.stringify(settings));
+		localStorage.setItem("quintet_settings", JSON.stringify(settings));
 	} catch {}
 }
 
@@ -446,7 +445,7 @@ function onSwitch(dir, absolute = false) {
 
 function initGame() {
 	try {
-		const settings = JSON.parse(localStorage.getItem("quinary_settings"));
+		const settings = JSON.parse(localStorage.getItem("quintet_settings"));
 		for (const [setting, value] of Object.entries(settings)) rootData[setting] = value;
 	} catch {}
 	initKeyboard(enqueuKey, onSwitch);
