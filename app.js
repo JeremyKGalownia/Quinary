@@ -113,9 +113,11 @@ if ("serviceWorker" in navigator) {
 }
 
 document.addEventListener("click", (event) => {
+	
 	const link = event.target.closest("a");
 	if (
 		!link?.hasAttribute("data-link") ||
+		link.hasAttribute("data-stat-filter") ||
 		event.button !== 0 ||
 		event.ctrlKey ||
 		event.metaKey ||

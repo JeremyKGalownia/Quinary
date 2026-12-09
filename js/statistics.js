@@ -55,7 +55,9 @@ async function renderContent(filter) {
 		);
 	} else {
 		const streak = filter === "daily" ? stats.dailyStreak : stats.infiniteStreak;
-		overview.push(...streakCards(`${filter === "daily" ? "daily" : "infinite"} streak`, streak, "Last won", streak.lastWon));
+		overview.push(
+			...streakCards(`${filter === "daily" ? "daily" : "infinite"} streak`, streak, "Last won", streak.lastWon),
+		);
 	}
 
 	content.append(statSection("Overview", overview));
@@ -305,6 +307,16 @@ function showStatistics() {
 	renderContent(activeFilter);
 }
 
-filters.forEach((button) => button.addEventListener("click", () => renderStatistics(button.dataset.statFilter)));
+filters.forEach((button) =>
+	button.addEventListener("click", (event) => {
+		event.preventDefault();
+		renderStatistics(button.dataset.statFilter);
+
+		const [page] = location.hash.slice(2).split("?");
+		const params = new URLSearchParams(location.hash.split("?")[1] ?? "");
+		params.set("page", button.dataset.statFilter);
+		history.replaceState(null, "", `${location.pathname}${location.search}#/${page}?${params}`);
+	}),
+);
 
 export { showStatistics };
