@@ -1,0 +1,53 @@
+# Claud emade this for me, as i have no idae how to do so
+
+name: Purge jsDelivr cache
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - ".github/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Collect files to purge
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+             && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" > files.txt
+          else
+            git ls-files > files.txt
+          fi
+          grep -v -e '^\.github/' -e '\.md$' files.txt > filtered.txt || true
+          mv filtered.txt files.txt
+          echo "Files to purge:"
+          cat files.txt
+
+      - name: Purge jsDelivr
+        env:
+          BASE: /gh/${{ github.repository }}@${{ github.ref_name }}/
+        run: |
+          if [ ! -s files.txt ]; then
+            echo "Nothing to purge."
+            exit 0
+          fi
+          payload=$(jq -R -s --arg base "$BASE" \
+            'split("\n") | map(select(length > 0) | $base + .) | {path: .}' files.txt)
+          echo "$payload"
+          curl -fsS -X POST https://purge.jsdelivr.net/ \
+            -H 'cache-control: no-cache' \
+            -H 'content-type: application/json' \
+            -d "$payload"
