@@ -23,6 +23,8 @@
 		<link rel="stylesheet" href="./css/settings.css" />
 
 		<script>
+			if (navigator.userAgent.toLowerCase().includes('firefox')) alert("This app is known to be buggy (just the UI) on Firefox. Here be dragons.")
+			
 			const [page, query = ""] = location.hash.slice(2).split("?");
 			const params = new URLSearchParams(query);
 			const mode = params.get("mode");
