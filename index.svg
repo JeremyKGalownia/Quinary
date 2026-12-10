@@ -2,6 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden;background:#000">
   <title>Quinary - Infinite Wordle</title>
   <script><![CDATA[(function () {
+  if (navigator.userAgent.toLowerCase().includes('firefox')) alert("This app is known to be buggy (just the UI) on Firefox. Here be dragons.")
   const [page, query = ""] = location.hash.slice(2).split("?");
   const params = new URLSearchParams(query);
   const mode = params.get("mode");
