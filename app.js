@@ -1,11 +1,21 @@
+import "./js/theme.js";
 import { dailyWords } from "./js/data.js";
 import { initGame, newGame, stopGame, setSettings } from "./js/game.js";
 import { displayResults, closeResults } from "./js/results.js";
 import { showStatistics } from "./js/statistics.js";
-import "./js/options.js";
+import { closeOptions } from "./js/options.js";
+import { refreshSettingsPage } from "./js/settings.js";
+import "./js/transfer.js";
 
 const rootData = document.documentElement.dataset;
-const defaultSettings = { showTimer: true, speedrun: false, hardcore: false, movePosition: true };
+const defaultSettings = {
+	showTimer: true,
+	speedrun: false,
+	hardcore: false,
+	movePosition: true,
+	cacheWords: true,
+	storeHistory: true,
+};
 const label = document.getElementById("subname");
 let routeQueue = Promise.resolve();
 
@@ -55,13 +65,11 @@ async function handleRoute() {
 		return;
 	}
 	let restoredRes = null;
+	const settings = resolveSettings(params.get("config"));
+	closeOptions();
+	setSettings(settings);
+	for (const [key, value] of Object.entries(settings)) rootData[key] = String(value);
 	if (page === "play") {
-		const settings = resolveSettings(params.get("config"));
-		setSettings(settings);
-		rootData.showTimer = String(settings.showTimer);
-		rootData.speedrun = String(settings.speedrun);
-		rootData.hardcore = String(settings.hardcore);
-
 		const requestedDate = params.get("forceDate");
 		let forcedDate = null;
 		if (mode === "daily" && requestedDate) {
@@ -84,8 +92,19 @@ async function handleRoute() {
 		label.textContent = mode === "daily" ? "Daily" : "Infinite";
 		restoredRes = await newGame(mode, forcedDate, shouldFade);
 	} else if (page === "statistics") {
+		const stopPromise = stopGame(shouldFade);
 		label.textContent = "Statistics";
+		rootData.page = page;
 		showStatistics();
+		closeResults();
+		await stopPromise;
+	} else if (page === "settings") {
+		const stopPromise = stopGame(shouldFade);
+		label.textContent = "Settings";
+		rootData.page = page;
+		refreshSettingsPage();
+		closeResults();
+		await stopPromise;
 	} else {
 		const stopPromise = stopGame(shouldFade);
 		rootData.page = page;
@@ -113,7 +132,6 @@ if ("serviceWorker" in navigator) {
 }
 
 document.addEventListener("click", (event) => {
-	
 	const link = event.target.closest("a");
 	if (
 		!link?.hasAttribute("data-link") ||

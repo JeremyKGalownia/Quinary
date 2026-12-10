@@ -82,10 +82,6 @@ header {
             background-color 0.2s ease,
             scale 0.15s ease;
 
-        &:hover {
-            background: var(--surface-hover);
-        }
-
         &:active {
             scale: 0.98;
         }

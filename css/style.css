@@ -18,12 +18,17 @@
     --correct: #4e8349;
     --present: #a5890c;
     --absent: #444;
-    --border: #666;
-    --border-active: #999;
-    --border-subtle: #333;
-    --txt: #eee;
     --bg: #000;
-    --surface-hover: #222;
+    --txt: #eee;
+    --border: #666;
+    --border-active: color-mix(in srgb, var(--border), var(--txt) 37.5%);
+    --border-subtle: color-mix(in srgb, var(--border), var(--bg) 50%);
+    --surface-hover: color-mix(in srgb, var(--bg), var(--txt) 10%);
+    --surface: color-mix(in srgb, var(--bg), var(--txt) 10.5%);
+    --surface-raised: color-mix(in srgb, var(--bg), var(--txt) 17.2%);
+    --txt-muted: color-mix(in srgb, var(--bg), var(--txt) 57.1%);
+    --txt-soft: color-mix(in srgb, var(--bg), var(--txt) 71.4%);
+    /* ty claude for the formulas for the colros */
     --gap: 5px;
 
     &[data-ready="true"] body {
@@ -31,7 +36,7 @@
     }
 
     &[data-speedrun="true"] {
-        * {
+        .game * {
             animation-duration: 0s !important;
             animation-delay: 0s !important;
             transition-duration: 0s !important;
@@ -59,7 +64,7 @@
     }
 
     &:not([data-page="play"]) {
-        #keyboard, .game, #options-button {
+        #keyboard, .game {
             opacity: 0;
             display: none;
         }

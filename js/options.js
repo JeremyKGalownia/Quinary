@@ -10,10 +10,10 @@ const hardcore = document.getElementById("hardcore-mode");
 const movePosition = document.getElementById("move-position");
 
 const rootData = document.documentElement.dataset;
-const actions = { onOepn: null, onClose: null };
+const actions = { onOpen: null, onClose: null };
 
-function setActions(onOepn = () => {}, onClose = () => {}) {
-	if (typeof onOepn === "function") actions.onOepn = onOepn;
+function setActions(onOpen = () => {}, onClose = () => {}) {
+	if (typeof onOpen === "function") actions.onOpen = onOpen;
 	if (typeof onClose === "function") actions.onClose = onClose;
 }
 
@@ -21,8 +21,9 @@ function openOptions() {
 	showTimer.checked = rootData.showTimer === "true";
 	speedrun.checked = rootData.speedrun === "true";
 	hardcore.checked = rootData.hardcore === "true";
-    movePosition.checked = rootData.movePosition === "true";
-	actions.onOepn?.();
+	movePosition.checked = rootData.movePosition === "true";
+	if (optionsPanel.open) return;
+	actions.onOpen?.();
 	optionsPanel.showModal();
 }
 
@@ -34,12 +35,10 @@ async function closeOptions() {
 		}
 
 		const onTransitionEnd = (event) => {
-			if (event.target !== optionsPanel || event.propertyName !== "opacity" || event.psuedoElement === "") return;
-
+			if (event.target !== optionsPanel || event.propertyName !== "opacity") return;
 			optionsPanel.removeEventListener("transitionend", onTransitionEnd);
 			optionsPanel.close();
 			optionsPanel.classList.remove("closing");
-			actions.onClose?.();
 			resolve();
 		};
 
@@ -53,7 +52,15 @@ optionsPanel.addEventListener("click", (event) => {
 });
 
 closeButton.addEventListener("click", closeOptions);
-optionsPanel.addEventListener("close", () => openButton.blur());
+optionsPanel.addEventListener("cancel", (event) => {
+	event.preventDefault();
+	closeOptions();
+});
+optionsPanel.addEventListener("close", () => {
+	optionsPanel.classList.remove("closing");
+	openButton.blur();
+	actions.onClose?.();
+});
 openButton.addEventListener("click", openOptions);
 
 showTimer.addEventListener("change", () => {
@@ -77,4 +84,4 @@ movePosition.addEventListener("change", () => {
 	setSettings({ movePosition: movePosition.checked });
 });
 
-export { setActions };
+export { setActions, closeOptions };

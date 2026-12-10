@@ -25,6 +25,8 @@ const settings = {
 	speedrun: false,
 	movePosition: true,
 	hardcore: false,
+	cacheWords: true,
+	storeHistory: true,
 };
 
 const rootData = document.documentElement.dataset;
@@ -48,6 +50,7 @@ let isAnimating = false;
 let isPlaying = true;
 let gameStatus = "playing";
 let hardcoreRun = false;
+let timerWasRunning = false;
 let targetWord = "";
 let typedWord = Array(5);
 let guessPattern = "";
@@ -315,15 +318,16 @@ async function handleKey(inputKey) {
 				gameStatus = won ? "won" : "lost";
 				isPlaying = false;
 				timer.stop();
-				allStats = await recordGame({
-					mode,
-					puzzleDate,
-					gameStatus,
-					targetWord,
-					guessData,
-					elapsedMs: timer.getTimeMs(),
-					hardcore: hardcoreRun,
-				});
+				if (settings.storeHistory)
+					allStats = await recordGame({
+						mode,
+						puzzleDate,
+						gameStatus,
+						targetWord,
+						guessData,
+						elapsedMs: timer.getTimeMs(),
+						hardcore: hardcoreRun,
+					});
 				if (mode === "infinite") localStorage.removeItem("infinite_progress");
 			}
 
@@ -430,6 +434,10 @@ function setSettings(newSettings) {
 	} catch {}
 }
 
+function getSettings() {
+	return { ...settings };
+}
+
 function onSwitch(dir, absolute = false) {
 	if (dir === undefined || isAnimating || !isPlaying || !settings.movePosition) return;
 
@@ -450,7 +458,16 @@ function initGame() {
 	} catch {}
 	initKeyboard(enqueuKey, onSwitch);
 	initGrid(true, onSwitch);
-	setActions(() => timer?.stop(), () => timer?.start())
+	setActions(
+		() => {
+			timerWasRunning = timer?.isRunning() ?? false;
+			timer?.stop();
+		},
+		() => {
+			if (timerWasRunning && isPlaying && gameStatus === "playing") timer?.start();
+			timerWasRunning = false;
+		},
+	);
 	window.addEventListener("pagehide", saveGameProgress);
 }
 
@@ -520,4 +537,4 @@ async function stopGame(shouldFade = false) {
 	keyQueue.length = 0;
 }
 
-export { initGame, newGame, stopGame, setSettings, setHardcoreEnabled };
+export { initGame, newGame, stopGame, setSettings, getSettings, setHardcoreEnabled };

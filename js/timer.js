@@ -38,6 +38,10 @@ function createTimer({ displayEl = null, updateMs = 10, onUpdate = () => {} } = 
 		updateDisplay();
 	}
 
+	function isRunning() {
+		return intervalId !== null;
+	}
+
 	function reset() {
 		if (intervalId !== null) clearInterval(intervalId);
 		intervalId = null;
@@ -54,6 +58,7 @@ function createTimer({ displayEl = null, updateMs = 10, onUpdate = () => {} } = 
 		stop,
 		setTimeMs,
 		getTimeMs,
+		isRunning,
 		reset,
 	};
 }

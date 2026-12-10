@@ -1,11 +1,20 @@
 import { xor } from "./checker.js";
 
+function cachingEnabled() {
+	try {
+		return JSON.parse(localStorage.getItem("quinary_settings"))?.cacheWords !== false;
+	} catch {
+		return true;
+	}
+}
+
 async function getCached(key, url, version, maxAge = Infinity, obfuscate = false) {
+	const useCache = cachingEnabled();
 	let cached;
 	let stored = null;
 
 	try {
-		stored = localStorage.getItem(key);
+		stored = useCache ? localStorage.getItem(key) : null;
 		if (stored !== null) cached = JSON.parse(obfuscate ? xor(atob(stored)) : stored);
 	} catch (error) {
 		console.warn(`Cached data for "${key}" could not be read: ${error}`);
@@ -24,12 +33,13 @@ async function getCached(key, url, version, maxAge = Infinity, obfuscate = false
 		if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
 		const data = await res.json();
 
-		try {
-			const formatted = JSON.stringify({ version, savedAt: Date.now(), data });
-			localStorage.setItem(key, obfuscate ? btoa(xor(formatted)) : formatted);
-		} catch (e) {
-			console.warn(`Returned data for "${url}" could not be saved: ${e}`);
-		}
+		if (useCache)
+			try {
+				const formatted = JSON.stringify({ version, savedAt: Date.now(), data });
+				localStorage.setItem(key, obfuscate ? btoa(xor(formatted)) : formatted);
+			} catch (e) {
+				console.warn(`Returned data for "${url}" could not be saved: ${e}`);
+			}
 
 		return data;
 	} catch (error) {

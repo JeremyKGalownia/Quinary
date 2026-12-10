@@ -182,4 +182,40 @@ async function recordGame({ mode, puzzleDate, gameStatus, targetWord, guessData,
 	return old;
 }
 
-export { getGameStats, recordGame };
+function isValidGame(game) {
+	return (
+		!!game &&
+		typeof game === "object" &&
+		typeof game.targetWord === "string" &&
+		/^[a-z]{5}$/i.test(game.targetWord) &&
+		["won", "lost"].includes(game.status) &&
+		Number.isFinite(game.elapsedMs) &&
+		getGameDate(game) !== null &&
+		Array.isArray(game.guessData) &&
+		game.guessData.length >= 1 &&
+		game.guessData.length <= 6 &&
+		game.guessData.every(
+			(entry) => typeof entry?.word === "string" && /^[a-z]{5}$/i.test(entry.word) && Number.isFinite(entry.elapsedMs),
+		)
+	);
+}
+
+async function exportGameStats() {
+	const { ok, ...stats } = await getGameStats();
+	return stats;
+}
+
+function parseGameStats(raw) {
+	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+
+	return normalizeStats({
+		daily: Array.isArray(raw.daily) ? raw.daily.filter(isValidGame) : [],
+		infinite: Array.isArray(raw.infinite) ? raw.infinite.filter(isValidGame) : [],
+		playedStreak: raw.playedStreak,
+		dailyStreak: raw.dailyStreak,
+		infiniteStreak: raw.infiniteStreak,
+		winStreak: raw.winStreak,
+	});
+}
+
+export { getGameStats, recordGame, exportGameStats, parseGameStats, saveGameStats };
