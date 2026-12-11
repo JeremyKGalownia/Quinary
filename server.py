@@ -26,7 +26,7 @@ def main():
 
     server = ThreadingHTTPServer((HOST, PORT), handler)
 
-    print(f"Yapnix server running at {URL}")
+    print(f"Quinary server running at {URL}")
     print(f"Serving: {WEB_FOLDER}")
     print("Caching disabled. Refresh to load the latest files.")
     print("Press Ctrl+C to stop.\n")
@@ -36,7 +36,7 @@ def main():
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nShutting down Yapnix...")
+        print("\nShutting down Quinary...")
     finally:
         server.server_close()
         print("Server stopped.")

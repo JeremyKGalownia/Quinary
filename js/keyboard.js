@@ -10,6 +10,7 @@ function initKeyboard(onKey = () => {}, onSwitch = () => {}) {
 
 	document.addEventListener("keydown", (event) => {
 		if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+		if (document.querySelector("dialog[open]") || event.target.closest?.("input, textarea, select")) return;
 		const key = event.key;
 		switch (key) {
 			case "ArrowDown":

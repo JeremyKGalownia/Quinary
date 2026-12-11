@@ -34,18 +34,17 @@ function readObject(value) {
 	}
 }
 
-function resolveSettings(configValue) {
+function resolveSettings() {
 	let savedValue = null;
 	try {
 		savedValue = localStorage.getItem("quinary_settings");
 	} catch {}
+
 	const saved = readObject(savedValue);
-	const config = readObject(configValue ?? "{}");
 	const resolved = { ...defaultSettings };
 
-	for (const source of [saved, config])
-		for (const [key, defaultValue] of Object.entries(defaultSettings))
-			if (typeof source[key] === typeof defaultValue) resolved[key] = source[key];
+	for (const [key, defaultValue] of Object.entries(defaultSettings))
+		if (typeof saved[key] === typeof defaultValue) resolved[key] = saved[key];
 
 	return resolved;
 }
@@ -65,12 +64,12 @@ async function handleRoute() {
 		return;
 	}
 	let restoredRes = null;
-	const settings = resolveSettings(params.get("config"));
+	const settings = resolveSettings();
 	closeOptions();
 	setSettings(settings);
 	for (const [key, value] of Object.entries(settings)) rootData[key] = String(value);
 	if (page === "play") {
-		const requestedDate = params.get("forceDate");
+		const requestedDate = params.get("date");
 		let forcedDate = null;
 		if (mode === "daily" && requestedDate) {
 			if (
@@ -80,7 +79,7 @@ async function handleRoute() {
 			) {
 				forcedDate = requestedDate;
 			} else {
-				params.delete("forceDate");
+				params.delete("date");
 				const updatedQuery = params.toString();
 				history.replaceState(
 					null,

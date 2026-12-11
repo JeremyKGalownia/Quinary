@@ -10,7 +10,6 @@ import {
 	resetGrid,
 	fadeCells,
 	showGuessError,
-
 } from "./grid.js";
 
 import { initKeyboard, resetKeyboard, setKeyState } from "./keyboard.js";
@@ -255,19 +254,6 @@ function getResults() {
 		firstGuessMs: times[0] ?? null,
 		guesses: guessData.length,
 		lettersUsed: new Set(letters),
-		// favoriteLetter: ((letters) => {
-		// 	if (!letters.length) return "-";
-		// 	const counts = {};
-		// 	const maxed = { letter: "", count: 0 };
-		// 	for (const letter of letters) {
-		// 		counts[letter] = (counts[letter] || 0) + 1;
-		// 		if (counts[letter] > maxed.count || (counts[letter] === maxed.count && letter < maxed.letter)) {
-		// 			maxed.letter = letter;
-		// 			maxed.count = counts[letter];
-		// 		}
-		// 	}
-		// 	return maxed.letter;
-		// })(letters),
 		streak: allStats?.[`${mode}Streak`]?.current,
 		hardcore: hardcoreRun,
 	};
@@ -328,7 +314,10 @@ async function handleKey(inputKey) {
 						elapsedMs: timer.getTimeMs(),
 						hardcore: hardcoreRun,
 					});
-				if (mode === "infinite") localStorage.removeItem("infinite_progress");
+				if (mode === "infinite")
+					try {
+						localStorage.removeItem("infinite_progress");
+					} catch {}
 			}
 
 			if (mode === "daily" || !won) saveGameProgress();

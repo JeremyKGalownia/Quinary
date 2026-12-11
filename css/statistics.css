@@ -39,7 +39,7 @@
     border-radius: 100px;
     background: transparent;
     backdrop-filter: blur(6px) brightness(0.7);
-    width: clamp(380px, calc(100% - 48px), 480px);
+    width: clamp(min(380px, calc(100% - 16px)), calc(100% - 48px), 480px);
 
     &::before {
         content: "";

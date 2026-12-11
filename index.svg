@@ -1,8 +1,8 @@
+<!-- Thanks cladue, idk hyow to make a workin svg version of a website -->
 <?xml version='1.0' encoding='UTF-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden;background:#000">
   <title>Quinary - Infinite Wordle</title>
   <script><![CDATA[(function () {
-  if (navigator.userAgent.toLowerCase().includes('firefox')) alert("This app is known to be buggy (just the UI) on Firefox. Here be dragons.")
   const [page, query = ""] = location.hash.slice(2).split("?");
   const params = new URLSearchParams(query);
   const mode = params.get("mode");
@@ -153,7 +153,7 @@
 							<label class="option">
 								<span>
 									<strong>Cache word lists</strong>
-									<small>Caches word lists (~155kb) in local storage to decrease load times and allow
+									<small>Caches word lists (&lt;200kb) in local storage to decrease load times and allow
 										offline loading.</small>
 								</span>
 								<input class="option-toggle" id="cache-words" type="checkbox"/>
@@ -230,7 +230,7 @@
 
 					<div class="results-actions">
 						<a data-link="" href="#/" id="results-home">Home</a>
-						<a data-link="" href="#/play?mode=infinite&amp;" id="results-next"/>
+						<a data-link="" href="#/play?mode=infinite" id="results-next"/>
 						<button id="results-copy" type="button">Copy Result</button>
 					</div>
 				</div>

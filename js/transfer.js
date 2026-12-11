@@ -118,13 +118,8 @@ function disarmImport() {
 	clearTimeout(importTimeout);
 	importTimeout = null;
 	pending = null;
-	importButton.classList.remove("armed", "done");
+	importButton.classList.remove("armed", "done", "error");
 	importButton.textContent = importLabel;
-}
-
-function describe({ stats }) {
-	const games = stats.daily.length + stats.infinite.length;
-	return `Contains ${games} game${games === 1 ? "" : "s"} (${stats.daily.length} daily, ${stats.infinite.length} infinite), a theme and your options. Importing replaces your current data.`;
 }
 
 async function applyImport({ stats, settings, theme }) {
@@ -151,11 +146,12 @@ exportButton.addEventListener("click", async () => {
 			exportButton.classList.add("done");
 			exportButton.textContent = "Copied";
 		} catch {
-			exportButton.classList.add("done");
+			exportButton.classList.add("error");
 			exportButton.textContent = "Error, try manual.";
 		}
 	} catch {
-		exportButton.textContent = "An error occured.";
+		exportButton.classList.add("error");
+		exportButton.textContent = "An error occurred.";
 	}
 
 	exportTimeout = setTimeout(() => {
@@ -176,7 +172,9 @@ importButton.addEventListener("click", async () => {
 			importButton.textContent = "Imported";
 			importTimeout = setTimeout(disarmImport, 1500);
 		} catch {
-			importButton.textContent = "An error occured.";
+			importButton.classList.add("error");
+			importButton.textContent = "An error occurred.";
+			importTimeout = setTimeout(disarmImport, 1500);
 		}
 		return;
 	}
@@ -189,8 +187,10 @@ importButton.addEventListener("click", async () => {
 
 	try {
 		pending = await readCode(field.value);
-	} catch (error) {
-		importButton.textContent = "An error occured.";
+	} catch {
+		importButton.classList.add("error");
+		importButton.textContent = "An error occurred.";
+		importTimeout = setTimeout(disarmImport, 1500);
 		return;
 	}
 

@@ -1,4 +1,5 @@
 import { setSettings, setHardcoreEnabled } from "./game.js";
+import { closeDialog } from "./dialog.js";
 
 const openButton = document.getElementById("options-button");
 const closeButton = document.getElementById("close-options");
@@ -27,24 +28,8 @@ function openOptions() {
 	optionsPanel.showModal();
 }
 
-async function closeOptions() {
-	return new Promise((resolve) => {
-		if (!optionsPanel.open || optionsPanel.classList.contains("closing")) {
-			resolve();
-			return;
-		}
-
-		const onTransitionEnd = (event) => {
-			if (event.target !== optionsPanel || event.propertyName !== "opacity") return;
-			optionsPanel.removeEventListener("transitionend", onTransitionEnd);
-			optionsPanel.close();
-			optionsPanel.classList.remove("closing");
-			resolve();
-		};
-
-		optionsPanel.addEventListener("transitionend", onTransitionEnd);
-		optionsPanel.classList.add("closing");
-	});
+function closeOptions() {
+	return closeDialog(optionsPanel);
 }
 
 optionsPanel.addEventListener("click", (event) => {

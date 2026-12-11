@@ -1,3 +1,4 @@
+<!-- https://forms.gle/naWmjpxErNuuYXrX7 -->
 <!doctype html>
 <html lang="en">
 	<head>
@@ -23,8 +24,6 @@
 		<link rel="stylesheet" href="./css/settings.css" />
 
 		<script>
-			if (navigator.userAgent.toLowerCase().includes('firefox')) alert("This app is known to be buggy (just the UI) on Firefox. Here be dragons.")
-			
 			const [page, query = ""] = location.hash.slice(2).split("?");
 			const params = new URLSearchParams(query);
 			const mode = params.get("mode");
@@ -162,7 +161,7 @@
 								<span>
 									<strong>Cache word lists</strong>
 									<small
-										>Caches word lists (~155kb) in local storage to decrease load times and allow
+										>Caches word lists (&lt;200kb) in local storage to decrease load times and allow
 										offline loading.</small
 									>
 								</span>
@@ -277,7 +276,7 @@
 
 					<div class="results-actions">
 						<a data-link href="#/" id="results-home">Home</a>
-						<a data-link href="#/play?mode=infinite&" id="results-next"></a>
+						<a data-link href="#/play?mode=infinite" id="results-next"></a>
 						<button id="results-copy" type="button">Copy Result</button>
 					</div>
 				</div>

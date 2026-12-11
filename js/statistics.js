@@ -9,6 +9,7 @@ const oldWidth = {};
 
 async function renderContent(filter) {
 	const stats = await getGameStats();
+	if (filter !== activeFilter) return;
 	content.replaceChildren();
 
 	const games = (
@@ -209,10 +210,9 @@ async function renderContent(filter) {
 function renderStatistics(filter) {
 	if (filter === activeFilter) return;
 
-	const direction = filterOrder.indexOf(filter) > filterOrder.indexOf(activeFilter);
 	activeFilter = filter;
 	filters.forEach((button) => button.classList.toggle("active", button.dataset.statFilter === filter));
-	content.classList.add(direction ? "slide-out-left" : "slide-out-right");
+	renderContent(filter);
 }
 
 function getGuessTimes(game) {
@@ -304,6 +304,9 @@ function formatSeconds(ms) {
 }
 
 function showStatistics() {
+	const requested = new URLSearchParams(location.hash.split("?")[1] ?? "").get("page");
+	if (filterOrder.includes(requested)) activeFilter = requested;
+	filters.forEach((button) => button.classList.toggle("active", button.dataset.statFilter === activeFilter));
 	renderContent(activeFilter);
 }
 

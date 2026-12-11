@@ -1,3 +1,5 @@
+import { closeDialog } from "./dialog.js";
+
 const resultsPanel = document.getElementById("results");
 const resultsSubtitle = document.getElementById("results-subtitle");
 const resultsWord = document.getElementById("results-word");
@@ -50,7 +52,7 @@ function displayResults(stats) {
 	resultsGuesses.textContent = `${stats.guesses} / 6`;
 	resultsLetters.textContent = `${stats.lettersUsed.size} / 26`;
 	resultsNext.textContent = stats.gameMode === "daily" ? "Play Infinite" : "Play Again";
-	resultsMode.textContent = stats.hardcoreRun? "Hardcore" : "Regular";
+	resultsMode.textContent = stats.hardcore ? "Hardcore" : "Regular";
 	resultsCopy.textContent = "Copy Result";
 
 	close.onclick = () => closeResults();
@@ -63,25 +65,8 @@ function displayResults(stats) {
 	if (!resultsPanel.open) resultsPanel.showModal();
 }
 
-async function closeResults() {
-	return new Promise((resolve) => {
-		if (!resultsPanel.open || resultsPanel.classList.contains("closing")) {
-			resolve();
-			return;
-		}
-
-		const onTransitionEnd = (event) => {
-			if (event.target !== resultsPanel || event.propertyName !== "opacity" || event.psuedoElement === "") return;
-
-			resultsPanel.removeEventListener("transitionend", onTransitionEnd);
-			resultsPanel.close();
-			resultsPanel.classList.remove("closing");
-			resolve();
-		};
-
-		resultsPanel.addEventListener("transitionend", onTransitionEnd);
-		resultsPanel.classList.add("closing");
-	});
+function closeResults() {
+	return closeDialog(resultsPanel);
 }
 
 export { displayResults, closeResults };

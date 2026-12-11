@@ -190,20 +190,6 @@
             }
         }
     }
-
-    .settings-status {
-        color: var(--txt-soft);
-        font-size: 0.78rem;
-        line-height: 1.3;
-
-        &:empty {
-            display: none;
-        }
-
-        &.error {
-            color: var(--danger);
-        }
-    }
 }
 
 :root[data-page="settings"] {

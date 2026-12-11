@@ -82,4 +82,4 @@ if (!Array.isArray(solutions) || !Array.isArray(guesses)) throw new Error("Faile
 
 export const validSolutions = solutions;
 export const validGuesses = new Set([...solutions, ...guesses]);
-export const dailyWords = dailys ?? [];
+export const dailyWords = dailys ?? {};
