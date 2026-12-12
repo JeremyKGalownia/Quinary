@@ -165,7 +165,7 @@
         width: 18px;
         height: 18px;
         border-radius: 50%;
-        background: var(--txt);
+        background: var(--bg);
         transition: transform 0.18s ease;
     }
 
