@@ -6,6 +6,7 @@ import { showStatistics } from "./js/statistics.js";
 import { closeOptions } from "./js/options.js";
 import { refreshSettingsPage } from "./js/settings.js";
 import "./js/transfer.js";
+import { enableWorker, disableWorker } from "./js/offline.js";
 
 const rootData = document.documentElement.dataset;
 const defaultSettings = {
@@ -15,9 +16,11 @@ const defaultSettings = {
 	movePosition: true,
 	cacheWords: true,
 	storeHistory: true,
+	serviceWorker: true
 };
 const label = document.getElementById("subname");
 let routeQueue = Promise.resolve();
+const settings = resolveSettings();
 
 function isDateKey(value) {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) return false;
@@ -64,10 +67,7 @@ async function handleRoute() {
 		return;
 	}
 	let restoredRes = null;
-	const settings = resolveSettings();
 	closeOptions();
-	setSettings(settings);
-	for (const [key, value] of Object.entries(settings)) rootData[key] = String(value);
 	if (page === "play") {
 		const requestedDate = params.get("date");
 		let forcedDate = null;
@@ -124,11 +124,14 @@ function scheduleRoute() {
 	return routeQueue;
 }
 
-if ("serviceWorker" in navigator) {
-	const registerWorker = () => navigator.serviceWorker.register("./sw.js");
-	if (document.readyState === "complete") registerWorker();
-	else window.addEventListener("load", registerWorker);
+async function syncWorker() {
+	if (!("serviceWorker" in navigator)) return;
+	if (settings.serviceWorker) await enableWorker();
+	else if ((await navigator.serviceWorker.getRegistrations()).length) await disableWorker();
 }
+
+if (document.readyState === "complete") syncWorker();
+else window.addEventListener("load", syncWorker);
 
 document.addEventListener("click", (event) => {
 	const link = event.target.closest("a");
@@ -156,5 +159,7 @@ document.addEventListener("click", (event) => {
 
 window.addEventListener("hashchange", scheduleRoute);
 initGame();
+setSettings(settings);
+for (const [key, value] of Object.entries(settings)) rootData[key] = String(value);
 await scheduleRoute();
 rootData.ready = "true";

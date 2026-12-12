@@ -102,9 +102,9 @@ async function getGameStats() {
 
 		const stats = normalizeStats(stored);
 		const streakKeys = ["playedStreak", "dailyStreak", "infiniteStreak", "winStreak"];
-		const needsUpate = streakKeys.some((key) => JSON.stringify(stored[key] ?? null) !== JSON.stringify(stats[key]));
+		const needsUpdate = streakKeys.some((key) => JSON.stringify(stored[key] ?? null) !== JSON.stringify(stats[key]));
 
-		if (needsUpate)
+		if (needsUpdate)
 			try {
 				await saveGameStats(stats);
 			} catch {}
@@ -121,15 +121,24 @@ async function recordGame({ mode, puzzleDate, gameStatus, targetWord, guessData,
 	const date = mode === "daily" ? puzzleDate : today;
 	const isCurrentDaily = mode === "daily" && date === today;
 	const isWin = gameStatus === "won";
+	const affectsStreaks = mode === "infinite" || isCurrentDaily;
 
-	const daysSinceLastPlayed =
-		old.playedStreak.lastPlayed ? daysBetweenCalendarDates(today, old.playedStreak.lastPlayed) : null;
+	if (affectsStreaks) {
+		const daysSinceLastPlayed =
+			old.playedStreak.lastPlayed ? daysBetweenCalendarDates(today, old.playedStreak.lastPlayed) : null;
 
-	if (daysSinceLastPlayed === 1) old.playedStreak.current++;
-	else if (daysSinceLastPlayed !== 0) old.playedStreak.current = 1;
+		if (daysSinceLastPlayed === 1) old.playedStreak.current++;
+		else if (daysSinceLastPlayed !== 0) old.playedStreak.current = 1;
 
-	old.playedStreak.best = Math.max(old.playedStreak.best, old.playedStreak.current);
-	old.playedStreak.lastPlayed = today;
+		old.playedStreak.best = Math.max(old.playedStreak.best, old.playedStreak.current);
+		old.playedStreak.lastPlayed = today;
+
+		if (isWin) {
+			old.winStreak.current++;
+			old.winStreak.best = Math.max(old.winStreak.current, old.winStreak.best);
+			old.winStreak.lastWon = today;
+		} else old.winStreak.current = 0;
+	}
 
 	if (mode === "infinite") {
 		if (isWin) {
@@ -151,12 +160,6 @@ async function recordGame({ mode, puzzleDate, gameStatus, targetWord, guessData,
 
 		old.dailyStreak.best = Math.max(old.dailyStreak.best, old.dailyStreak.current);
 	}
-
-	if (isWin) {
-		old.winStreak.current++;
-		old.winStreak.best = Math.max(old.winStreak.current, old.winStreak.best);
-		old.winStreak.lastWon = today;
-	} else old.winStreak.current = 0;
 
 	const data = {
 		date,

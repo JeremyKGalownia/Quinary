@@ -305,7 +305,7 @@ function formatSeconds(ms) {
 
 function showStatistics() {
 	const requested = new URLSearchParams(location.hash.split("?")[1] ?? "").get("page");
-	if (filterOrder.includes(requested)) activeFilter = requested;
+	activeFilter = filterOrder.includes(requested) ? requested : "all";
 	filters.forEach((button) => button.classList.toggle("active", button.dataset.statFilter === activeFilter));
 	renderContent(activeFilter);
 }

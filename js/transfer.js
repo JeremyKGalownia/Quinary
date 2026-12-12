@@ -1,9 +1,10 @@
 // Most of the stuff in this file was from claude. I do not know or understand how to do any of the unit8array stuff and the like, and don't want to spend the time to learn taht until this project is done
 import { checksum } from "./checker.js";
 import { exportGameStats, parseGameStats, saveGameStats } from "./stats.js";
-import { getSettings, setSettings } from "./game.js";
+import { getSettings, setSettings, exportProgress, importProgress } from "./game.js";
 import { readTheme, replaceTheme } from "./theme.js";
 import { refreshSettingsPage } from "./settings.js";
+import { applyWorkerSetting } from "./offline.js";
 
 const rootData = document.documentElement.dataset;
 const field = document.getElementById("transfer-code");
@@ -58,6 +59,7 @@ async function buildCode() {
 		settings: getSettings(),
 		theme: readTheme(),
 		stats: await exportGameStats(),
+		progress: exportProgress(),
 	};
 
 	let bytes = new TextEncoder().encode(JSON.stringify(payload));
@@ -78,10 +80,10 @@ async function readCode(code) {
 	if (!match) throw new Error("Invalid save format.");
 
 	const [, flags, check, body] = match;
-	if ((await checksum(`${flags}:${body}`)) !== check) throw new Error("Corupted or modified code.");
+	if ((await checksum(`${flags}:${body}`)) !== check) throw new Error("Corrupted or modified code.");
 
 	if (flags === "z" && typeof DecompressionStream !== "function")
-		throw new Error("Unabled to compress.");
+		throw new Error("Browser can't read this code.");
 
 	let payload;
 
@@ -111,30 +113,43 @@ async function readCode(code) {
 			.map((key) => [key, imported[key]]),
 	);
 
-	return { stats, settings, theme: payload.theme };
+	const progress =
+		payload.progress && typeof payload.progress === "object" && !Array.isArray(payload.progress) ?
+			payload.progress
+		:	undefined;
+
+	return { stats, settings, theme: payload.theme, progress };
 }
 
-function disarmImport() {
+function resetImport() {
 	clearTimeout(importTimeout);
 	importTimeout = null;
 	pending = null;
-	importButton.classList.remove("armed", "done", "error");
+	importButton.classList.remove("done", "error", "armed");
 	importButton.textContent = importLabel;
 }
 
-async function applyImport({ stats, settings, theme }) {
+function showImportError(message = "An error occurred.") {
+	importButton.classList.add("error");
+	importButton.textContent = message;
+	importTimeout = setTimeout(resetImport, 1500);
+}
+
+async function applyImport({ stats, settings, theme, progress }) {
 	await saveGameStats(stats);
+	if (progress) importProgress(progress);
 	replaceTheme(theme);
 	setSettings(settings);
 
 	for (const [key, value] of Object.entries(getSettings())) rootData[key] = String(value);
 
 	refreshSettingsPage();
+	return applyWorkerSetting(getSettings().serviceWorker);
 }
 
 exportButton.addEventListener("click", async () => {
 	clearTimeout(exportTimeout);
-	disarmImport();
+	resetImport();
 
 	try {
 		const code = await buildCode();
@@ -163,41 +178,35 @@ exportButton.addEventListener("click", async () => {
 importButton.addEventListener("click", async () => {
 	if (pending && importButton.classList.contains("armed")) {
 		const data = pending;
-		disarmImport();
+		resetImport();
 
 		try {
-			await applyImport(data);
+			const needsReload = await applyImport(data);
 			field.value = "";
 			importButton.classList.add("done");
-			importButton.textContent = "Imported";
-			importTimeout = setTimeout(disarmImport, 1500);
+			importButton.textContent = needsReload ? "Imported. Reloading..." : "Imported";
+			if (needsReload) setTimeout(() => location.reload(), 600);
+			else importTimeout = setTimeout(resetImport, 1500);
 		} catch {
-			importButton.classList.add("error");
-			importButton.textContent = "An error occurred.";
-			importTimeout = setTimeout(disarmImport, 1500);
+			showImportError();
 		}
 		return;
 	}
 
-	disarmImport();
-
-	if (!field.value.trim()) {
-		return;
-	}
+	resetImport();
+	if (!field.value.trim()) return;
 
 	try {
 		pending = await readCode(field.value);
-	} catch {
-		importButton.classList.add("error");
-		importButton.textContent = "An error occurred.";
-		importTimeout = setTimeout(disarmImport, 1500);
+	} catch (error) {
+		showImportError(error?.message);
 		return;
 	}
 
 	importButton.classList.add("armed");
 	importButton.textContent = "Tap again to confirm";
-	importTimeout = setTimeout(disarmImport, 8000);
+	importTimeout = setTimeout(resetImport, 8000);
 });
 
-field.addEventListener("input", disarmImport);
-importButton.addEventListener("blur", disarmImport);
+field.addEventListener("input", resetImport);
+importButton.addEventListener("blur", resetImport);

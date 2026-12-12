@@ -26,6 +26,7 @@ const settings = {
 	hardcore: false,
 	cacheWords: true,
 	storeHistory: true,
+	serviceWorker: true,
 };
 
 const rootData = document.documentElement.dataset;
@@ -40,6 +41,7 @@ const guessData = [];
 let allStats;
 let mode;
 let puzzleDate = null;
+let progressKey = "";
 let timer = null;
 let animController = null;
 let keyQueuePromise = null;
@@ -83,7 +85,7 @@ function saveGameProgress() {
 	};
 
 	try {
-		localStorage.setItem(`${mode}_progress`, btoa(xor(JSON.stringify(saved))));
+		localStorage.setItem(progressKey, btoa(xor(JSON.stringify(saved))));
 	} catch {}
 }
 
@@ -100,7 +102,7 @@ function getGameProgress(key) {
 function restoreGameProgress() {
 	let progress;
 	try {
-		progress = getGameProgress(`${mode}_progress`);
+		progress = getGameProgress(progressKey);
 	} catch {
 		return { ok: false };
 	}
@@ -316,7 +318,7 @@ async function handleKey(inputKey) {
 					});
 				if (mode === "infinite")
 					try {
-						localStorage.removeItem("infinite_progress");
+						localStorage.removeItem(progressKey);
 					} catch {}
 			}
 
@@ -468,6 +470,10 @@ async function newGame(gamemode, forcedDate = null, shouldFade = false) {
 	mode = gamemode;
 	puzzleDate = gamemode === "daily" ? (forcedDate ?? new Date().toLocaleDateString("en-CA")) : null;
 	allStats = await getGameStats();
+	progressKey =
+		gamemode === "daily" && puzzleDate !== new Date().toLocaleDateString("en-CA") ?
+			`daily_${puzzleDate}_progress`
+		:	`${gamemode}_progress`;
 
 	isPlaying = true;
 	gameStatus = "playing";
@@ -526,4 +532,37 @@ async function stopGame(shouldFade = false) {
 	keyQueue.length = 0;
 }
 
-export { initGame, newGame, stopGame, setSettings, getSettings, setHardcoreEnabled };
+const progressKeyPattern = /^(?:daily|infinite|daily_\d{4}-\d{2}-\d{2})_progress$/;
+
+function progressKeys() {
+	try {
+		return Object.keys(localStorage).filter((key) => progressKeyPattern.test(key));
+	} catch {
+		return [];
+	}
+}
+
+function exportProgress() {
+	const progress = {};
+	for (const key of progressKeys()) {
+		const saved = getGameProgress(key);
+		if (saved) progress[key] = saved;
+	}
+	return progress;
+}
+
+function importProgress(progress) {
+	for (const key of progressKeys())
+		try {
+			localStorage.removeItem(key);
+		} catch {}
+
+	for (const [key, saved] of Object.entries(progress ?? {})) {
+		if (!progressKeyPattern.test(key) || !saved || typeof saved !== "object" || Array.isArray(saved)) continue;
+		try {
+			localStorage.setItem(key, btoa(xor(JSON.stringify(saved))));
+		} catch {}
+	}
+}
+
+export { exportProgress, importProgress, initGame, newGame, stopGame, setSettings, getSettings, setHardcoreEnabled };

@@ -124,11 +124,6 @@
             outline-offset: -2px;
         }
 
-        &.armed {
-            background: var(--danger);
-            color: var(--txt);
-        }
-
         &.error {
             color: var(--danger);
         }
