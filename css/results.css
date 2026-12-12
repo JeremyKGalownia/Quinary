@@ -113,7 +113,7 @@
             min-width: 0;
             padding: 12px;
             border-radius: 8px;
-            background: color-mix(in srgb, var(--absent) 80%, transparent);
+            background: var(--surface-raised);
 
             span {
                 color: var(--border-active);
@@ -152,14 +152,17 @@
 
         #results-home {
             background: var(--correct);
+            color: var(--on-correct);
         }
 
         #results-next {
             background: var(--present);
+            color: var(--on-present);
         }
 
         #results-copy {
             background: var(--absent);
+            color: var(--on-absent);
         }
     }
 
@@ -170,7 +173,8 @@
     }
 
     &::backdrop {
-        backdrop-filter: blur(10px) brightness(50%);
+        background: color-mix(in srgb, var(--bg) 55%, transparent);
+        backdrop-filter: blur(10px);
         z-index: 9;
         opacity: 0;
         transition: all 0.32s ease allow-discrete;

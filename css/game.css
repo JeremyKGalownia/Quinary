@@ -43,8 +43,8 @@
         padding: 14px;
         border: 1px solid var(--border);
         border-radius: 8px;
-        background: transparent;
-        backdrop-filter: blur(7px) brightness(0.7);
+        background: color-mix(in srgb, var(--bg) 60%, transparent);
+        backdrop-filter: blur(7px);
         color: var(--txt);
         font-size: 0.85rem;
         font-weight: 700;
@@ -76,6 +76,7 @@
             &:where(.correct, .present, .absent) {
                 background-color: var(--tile-color);
                 border-color: var(--tile-color);
+                color: var(--tile-text);
             }
 
             transition: border-color 0.15s ease,
@@ -179,6 +180,10 @@
 
             &.absent::before {
                 filter: brightness(70%);
+            }
+
+            &:is(.correct, .present, .absent) {
+                color: color-mix(in srgb, var(--tile-text) 70%, transparent);
             }
 
             &:is(.correct, .present, .absent)::before {

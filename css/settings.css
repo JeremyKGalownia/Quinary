@@ -21,7 +21,7 @@
 
     :has(textarea:placeholder-shown) #import-data {
         pointer-events: none;
-        filter: brightness(0.5);
+        opacity: 0.5;
     }
 
     .settings-content {
@@ -56,6 +56,72 @@
 
         >*+* {
             border-top: 1px solid var(--border-subtle);
+        }
+    }
+
+    .theme-switch {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 4px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 100px;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc((100% - 8px) / 3);
+            border-radius: 100px;
+            background: var(--correct);
+            opacity: 0.85;
+            transition: transform 0.15s ease;
+        }
+
+        &:has(input[value="light"]:checked)::before {
+            transform: translateX(100%);
+        }
+
+        &:has(input[value="dark"]:checked)::before {
+            transform: translateX(200%);
+        }
+
+        label {
+            position: relative;
+            display: grid;
+            place-content: center;
+            height: 38px;
+            border-radius: 100px;
+            color: var(--border-active);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color 0.15s ease;
+
+            &:has(input:checked) {
+                color: var(--on-correct);
+            }
+        }
+
+        input {
+            appearance: none;
+            position: absolute;
+            inset: 0;
+            border-radius: 100px;
+            cursor: pointer;
+
+            &:focus-visible {
+                outline: 2px solid var(--border-active);
+                outline-offset: 1px;
+            }
+        }
+
+        span {
+            pointer-events: none;
         }
     }
 

@@ -11,6 +11,7 @@
     0% {
         background-color: transparent;
         border-color: var(--start-border);
+        color: var(--txt);
     }
 
     25% {
@@ -20,17 +21,20 @@
     49% {
         background-color: transparent;
         border-color: var(--border);
+        color: var(--txt);
     }
 
     50% {
         rotate: x 90deg;
         background-color: var(--tile-color);
         border-color: var(--tile-color);
+        color: var(--tile-text);
     }
 
     100% {
         background-color: var(--tile-color);
         border-color: var(--tile-color);
+        color: var(--tile-text);
     }
 }
 
@@ -109,7 +113,7 @@
     from {
         background-color: var(--tile-color, transparent);
         border-color: var(--tile-color, var(--start-border));
-        color: var(--txt)
+        color: var(--tile-text, var(--txt))
     }
 
     to {
@@ -121,7 +125,7 @@
 
 @keyframes fade-cell-text {
     from {
-        color: var(--txt);
+        color: var(--tile-text, var(--txt));
     }
 
     to {

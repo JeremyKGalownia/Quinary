@@ -19,8 +19,13 @@
     --present: #a5890c;
     --absent: #444;
     --bg: #000;
-    --txt: #eee;
+    --txt: #ededde;
     --border: #666;
+    --on-tile: var(--txt);
+    --on-correct: var(--on-tile);
+    --on-present: var(--on-tile);
+    --on-absent: var(--on-tile);
+    color-scheme: dark;
     --border-active: color-mix(in srgb, var(--border), var(--txt) 37.5%);
     --border-subtle: color-mix(in srgb, var(--border), var(--bg) 50%);
     --surface-hover: color-mix(in srgb, var(--bg), var(--txt) 10%);
@@ -77,6 +82,17 @@
 
 }
 
+:root[data-theme="light"] {
+    --correct: #4f9449;
+    --present: #b09530;
+    --absent: #787c7e;
+    --bg: #fff;
+    --txt: #1a1a1b;
+    --border: #b0b3b8;
+    --on-tile: #fff;
+    color-scheme: light;
+}
+
 html,
 body {
     width: 100%;
@@ -97,14 +113,17 @@ body {
 
 .correct {
     --tile-color: var(--correct);
+    --tile-text: var(--on-correct);
 }
 
 .present {
     --tile-color: var(--present);
+    --tile-text: var(--on-present);
 }
 
 .absent {
     --tile-color: var(--absent);
+    --tile-text: var(--on-absent);
 }
 
 main {

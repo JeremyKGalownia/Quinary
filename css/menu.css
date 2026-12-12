@@ -37,14 +37,17 @@
 
         &.daily {
             background: var(--correct);
+            color: var(--on-correct);
         }
 
         &.infinite {
             background: var(--present);
+            color: var(--on-present);
         }
 
         &.statistics {
             background: var(--absent);
+            color: var(--on-absent);
         }
 
         &:active {

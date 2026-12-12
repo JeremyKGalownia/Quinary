@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regenerates index.svg from index.html. Run after every change to index.html:
-    ty c;laude for this
+
     python3 build-svg.py
 """
 import re
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-HEAD = '<?xml version=\'1.0\' encoding=\'UTF-8\'?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden;background:#000">\n  <title>Quinary - Infinite Wordle</title>\n  <script><![CDATA[(function () {\n  const [page, query = ""] = location.hash.slice(2).split("?");\n  const params = new URLSearchParams(query);\n  const mode = params.get("mode");\n\n  if (page) {\n    if (\n      !["play", "settings", "statistics"].includes(page) ||\n      (page === "play" && !["daily", "infinite"].includes(mode))\n    ) {\n      location.replace(location.pathname + location.search);\n      return;\n    }\n    document.documentElement.dataset.page = page;\n  } else {\n    document.documentElement.dataset.page = "";\n  }\n})();]]></script>\n  '
+HEAD = '<?xml version=\'1.0\' encoding=\'UTF-8\'?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden;background:var(--bg,#000)">\n  <title>Quinary - Infinite Wordle</title>\n  <script><![CDATA[(function () {\n  let stored;\n  try {\n    stored = JSON.parse(localStorage.getItem("quinary_theme"))?.mode;\n  } catch {}\n  document.documentElement.dataset.theme = ["light", "dark"].includes(stored)\n    ? stored\n    : matchMedia("(prefers-color-scheme: light)").matches\n      ? "light"\n      : "dark";\n\n  const [page, query = ""] = location.hash.slice(2).split("?");\n  const params = new URLSearchParams(query);\n  const mode = params.get("mode");\n\n  if (page) {\n    if (\n      !["play", "settings", "statistics"].includes(page) ||\n      (page === "play" && !["daily", "infinite"].includes(mode))\n    ) {\n      location.replace(location.pathname + location.search);\n      return;\n    }\n    document.documentElement.dataset.page = page;\n  } else {\n    document.documentElement.dataset.page = "";\n  }\n})();]]></script>\n  '
 
 TAIL = '  </foreignObject>\n  <script><![CDATA[(function () {\n  const XHTML_NS = "http://www.w3.org/1999/xhtml";\n  const body = document.getElementsByTagNameNS(XHTML_NS, "body")[0];\n\n  if (!body) {\n    console.error("Quinary could not initialize: XHTML body is missing.");\n    return;\n  }\n\n  const head = document.createElementNS(XHTML_NS, "head");\n  body.prepend(head);\n\n  Object.defineProperties(document, {\n    head: { configurable: true, get: () => head },\n    body: { configurable: true, get: () => body },\n    createElement: {\n      configurable: true,\n      writable: true,\n      value: (tagName, options) => document.createElementNS(XHTML_NS, tagName, options),\n    },\n  });\n\n  function loadApp() {\n    const script = document.createElementNS(XHTML_NS, "script");\n    script.type = "module";\n    script.src = "./app.js";\n    body.appendChild(script);\n  }\n\n  if (document.readyState === "complete") loadApp();\n  else window.addEventListener("load", loadApp, { once: true });\n})();]]></script>\n</svg>\n'
 

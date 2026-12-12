@@ -37,8 +37,8 @@
     padding: 4px;
     border: 1px solid var(--border-subtle);
     border-radius: 100px;
-    background: transparent;
-    backdrop-filter: blur(6px) brightness(0.7);
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+    backdrop-filter: blur(6px);
     width: clamp(min(380px, calc(100% - 16px)), calc(100% - 48px), 480px);
 
     &::before {
@@ -75,7 +75,7 @@
         place-content: center;
 
         &.active {
-            color: var(--txt);
+            color: var(--on-correct);
         }
     }
 }

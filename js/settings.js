@@ -1,5 +1,5 @@
 import { setSettings } from "./game.js";
-import { themeDefaults, getTheme, setThemeColor, resetTheme } from "./theme.js";
+import { colorKeys, getMode, getScheme, getTheme, setMode, setThemeColor, resetColors, onSchemeChange } from "./theme.js";
 import { applyWorkerSetting, clearCaches } from "./offline.js";
 
 const rootData = document.documentElement.dataset;
@@ -10,9 +10,9 @@ const clearHistory = document.getElementById("clear-history");
 const clearOfflineCache = document.getElementById("clear-offline-cache");
 const storeOfflineCache = document.getElementById("store-offline-cache");
 const resetThemeButton = document.getElementById("reset-theme");
-const pickers = Object.fromEntries(
-	Object.keys(themeDefaults).map((key) => [key, document.getElementById(`color-${key}`)]),
-);
+const themeNote = document.getElementById("theme-note");
+const modeInputs = document.querySelectorAll('input[name="theme-mode"]');
+const pickers = Object.fromEntries(colorKeys.map((key) => [key, document.getElementById(`color-${key}`)]));
 
 const cacheKeys = ["valid_solutions", "valid_guesses", "daily_words"];
 const historyKeys = ["game_stats"];
@@ -29,13 +29,21 @@ async function clearCachedSw() {
 	location.reload();
 }
 
+function syncPickers(skip) {
+	const theme = getTheme();
+	for (const [key, picker] of Object.entries(pickers)) if (picker !== skip) picker.value = theme[key];
+}
+
 function refreshSettingsPage() {
 	cacheWords.checked = rootData.cacheWords !== "false";
 	storeHistory.checked = rootData.storeHistory !== "false";
 	storeOfflineCache.checked = rootData.serviceWorker !== "false";
 
-	const theme = getTheme();
-	for (const [key, picker] of Object.entries(pickers)) picker.value = theme[key];
+	const mode = getMode();
+	for (const input of modeInputs) input.checked = input.value === mode;
+	themeNote.textContent = `Using the ${getScheme()} theme. Color changes below are saved for it only.`;
+
+	syncPickers();
 }
 
 function setupClearButton(button, action, doneLabel = "Cleared") {
@@ -83,8 +91,15 @@ storeOfflineCache.addEventListener("change", async () => {
 	}
 });
 
+for (const input of modeInputs) input.addEventListener("change", () => setMode(input.value));
+
 for (const [key, picker] of Object.entries(pickers))
-	picker.addEventListener("input", () => setThemeColor(key, picker.value));
+	picker.addEventListener("input", () => {
+		setThemeColor(key, picker.value);
+		syncPickers(picker);
+	});
+
+onSchemeChange(refreshSettingsPage);
 
 setupClearButton(clearCache, () => removeKeys(cacheKeys));
 setupClearButton(clearHistory, () => removeKeys(historyKeys));
@@ -92,7 +107,7 @@ setupClearButton(clearOfflineCache, () => clearCachedSw(), "Cleared. Reloading..
 setupClearButton(
 	resetThemeButton,
 	() => {
-		resetTheme();
+		resetColors();
 		refreshSettingsPage();
 	},
 	"Reset",

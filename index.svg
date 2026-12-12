@@ -1,7 +1,17 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden;background:#000">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden;background:var(--bg,#000)">
   <title>Quinary - Infinite Wordle</title>
   <script><![CDATA[(function () {
+  let stored;
+  try {
+    stored = JSON.parse(localStorage.getItem("quinary_theme"))?.mode;
+  } catch {}
+  document.documentElement.dataset.theme = ["light", "dark"].includes(stored)
+    ? stored
+    : matchMedia("(prefers-color-scheme: light)").matches
+      ? "light"
+      : "dark";
+
   const [page, query = ""] = location.hash.slice(2).split("?");
   const params = new URLSearchParams(query);
   const mode = params.get("mode");
@@ -24,6 +34,7 @@
 <meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Quinary - Infinite Wordle</title>
+		<meta name="theme-color" content="#000000" />
 		<link rel="icon" type="image/png" href="./favicon/favicon-96x96.png" sizes="96x96" />
 		<link rel="icon" type="image/svg+xml" href="./favicon/favicon.svg" />
 		<link rel="shortcut icon" href="./favicon/favicon.ico" />
@@ -118,6 +129,26 @@
 					<section class="settings-group color">
 						<h2>Application theme</h2>
 						<div class="settings-card">
+							<div class="settings-field">
+								<span>
+									<strong>Appearance</strong>
+									<small id="theme-note"></small>
+								</span>
+								<div class="theme-switch" role="radiogroup" aria-label="Appearance">
+									<label>
+										<input type="radio" name="theme-mode" value="system" />
+										<span>System</span>
+									</label>
+									<label>
+										<input type="radio" name="theme-mode" value="light" />
+										<span>Light</span>
+									</label>
+									<label>
+										<input type="radio" name="theme-mode" value="dark" />
+										<span>Dark</span>
+									</label>
+								</div>
+							</div>
 							<label class="option">
 								<span>
 									<strong>Correct letter</strong>
