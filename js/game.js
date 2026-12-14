@@ -366,7 +366,8 @@ async function handleKey(inputKey) {
 			break;
 
 		default:
-			if (!/^[a-z]$/i.test(key) || currentCol > 4) return;
+			if (!/^[a-z]$/i.test(key)) return;
+			if (currentCol > 4) currentCol = 4;
 
 			timer.start();
 			setCellCharacter(currentRow, currentCol, key);
