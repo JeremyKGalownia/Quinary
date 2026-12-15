@@ -99,6 +99,18 @@ function getGameProgress(key) {
 	}
 }
 
+function getDailyStatus(date) {
+	const key = date === new Date().toLocaleDateString("en-CA") ? "daily_progress" : `daily_${date}_progress`;
+	const saved = getGameProgress(key);
+	if (!saved || saved.date !== date) return null;
+	if (saved.status === "won" || saved.status === "lost") return saved.status;
+
+	const started =
+		(Array.isArray(saved.guessData) && saved.guessData.length > 0) ||
+		(Array.isArray(saved.currentGuess) && saved.currentGuess.some(Boolean));
+	return started ? "playing" : null;
+}
+
 function restoreGameProgress() {
 	let progress;
 	try {
@@ -566,4 +578,4 @@ function importProgress(progress) {
 	}
 }
 
-export { exportProgress, importProgress, initGame, newGame, stopGame, setSettings, getSettings, setHardcoreEnabled };
+export { getDailyStatus, exportProgress, importProgress, initGame, newGame, stopGame, setSettings, getSettings, setHardcoreEnabled };

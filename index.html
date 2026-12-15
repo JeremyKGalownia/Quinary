@@ -23,30 +23,30 @@
 		<link rel="stylesheet" href="./css/statistics.css" />
 		<link rel="stylesheet" href="./css/options.css" />
 		<link rel="stylesheet" href="./css/settings.css" />
+		<link rel="stylesheet" href="./css/archive.css" />
 
 		<script>
 			{
 				let stored;
 				try {
-					stored = JSON.parse(localStorage.getItem("quinary_theme"))?.mode;
+					stored = JSON.parse(localStorage.getItem('quinary_theme'))?.mode;
 				} catch {}
-				document.documentElement.dataset.theme = ["light", "dark"].includes(stored)
-					? stored
-					: matchMedia("(prefers-color-scheme: light)").matches
-						? "light"
-						: "dark";
+				document.documentElement.dataset.theme =
+					['light', 'dark'].includes(stored) ? stored
+					: matchMedia('(prefers-color-scheme: light)').matches ? 'light'
+					: 'dark';
 			}
-			const [page, query = ""] = location.hash.slice(2).split("?");
+			const [page, query = ''] = location.hash.slice(2).split('?');
 			const params = new URLSearchParams(query);
-			const mode = params.get("mode");
+			const mode = params.get('mode');
 			if (page) {
 				if (
-					!["play", "settings", "statistics"].includes(page) ||
-					(page === "play" && !["daily", "infinite"].includes(mode))
+					!['play', 'settings', 'statistics'].includes(page) ||
+					(page === 'play' && !['daily', 'infinite'].includes(mode))
 				)
 					location.replace(location.pathname + location.search);
 				else document.documentElement.dataset.page = page;
-			} else document.documentElement.dataset.page = "";
+			} else document.documentElement.dataset.page = '';
 		</script>
 	</head>
 	<body>
@@ -106,6 +106,63 @@
 				<input class="option-toggle" id="move-position" type="checkbox" />
 			</label>
 			<a data-link href="#/settings" class="all-settings">All Settings</a>
+		</dialog>
+		<dialog id="archive-picker">
+			<div class="options-header">
+				<h2>Play archive</h2>
+				<button id="close-archive" type="button" aria-label="Close">
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						height="24px"
+						width="24px"
+						fill="#e3e3e3"
+					>
+						<path
+							d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4L6.4,19Z"
+						/>
+					</svg>
+				</button>
+			</div>
+			<div class="archive-nav">
+				<button id="archive-prev" type="button" aria-label="Previous month">
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						height="24px"
+						width="24px"
+						fill="#e3e3e3"
+					>
+						<path d="M14,18L8,12l6-6l1.4,1.4L10.8,12l4.6,4.6L14,18Z" />
+					</svg>
+				</button>
+				<div class="date-stuff">
+					<strong id="archive-month"></strong>
+					<input type="month" id="date-picker" />
+				</div>
+				
+				<button id="archive-next" type="button" aria-label="Next month">
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						height="24px"
+						width="24px"
+						fill="#e3e3e3"
+					>
+						<path d="M12.6,12L8,7.4L9.4,6l6,6l-6,6L8,16.6L12.6,12Z" />
+					</svg>
+				</button>
+			</div>
+			<div class="archive-weekdays" aria-hidden="true">
+				<span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+			</div>
+			<div id="archive-grid"></div>
+			<div class="archive-legend">
+				<span><i class="won"></i>Won</span>
+				<span><i class="lost"></i>Lost</span>
+				<span><i class="playing"></i>In progress</span>
+				<span><i class="not-attempted"></i>Unplayed</span>
+			</div>
 		</dialog>
 		<main>
 			<div id="menu">
@@ -225,12 +282,15 @@
 								<span>
 									<strong>Allow offline app</strong>
 									<small
-										>Caches the website using a service worker so that you can use it and load it offline.</small
+										>Caches the website using a service worker so that you can use it and load it
+										offline.</small
 									>
 								</span>
 								<input class="option-toggle" id="store-offline-cache" type="checkbox" />
 							</label>
-							<button class="settings-clear" id="clear-offline-cache" type="button">Clear cached data</button>
+							<button class="settings-clear" id="clear-offline-cache" type="button">
+								Clear cached data
+							</button>
 						</div>
 					</section>
 					<section class="settings-group">
@@ -240,8 +300,8 @@
 								<span>
 									<strong>Export/Import code</strong>
 									<small
-										>Bundles game history, progress, theme, and settings into a code. Paste code here to
-										import it.</small
+										>Bundles game history, progress, theme, and settings into a code. Paste code
+										here to import it.</small
 									>
 								</span>
 								<textarea
@@ -324,6 +384,7 @@
 					<div class="results-actions">
 						<a data-link href="#/" id="results-home">Home</a>
 						<a data-link href="#/play?mode=infinite" id="results-next"></a>
+						<button id="archive-menu">Play archive</button>
 						<button id="results-copy" type="button">Copy Result</button>
 					</div>
 				</div>

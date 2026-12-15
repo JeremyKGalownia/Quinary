@@ -4,4 +4,5 @@ Quinary is a browser-based Wordle clone built with vanilla HTML, CSS, and JavaSc
 
 ## Play
 
-**Website:** https://quinary.pages.dev
+**Website:** https://quinary.pages.dev  
+**Website (unblocked):** https://cdn.jsdelivr.net/gh/JeremyKGalownia/Quinary@main/index.svg#/

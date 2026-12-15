@@ -75,6 +75,16 @@
         }
     }
 
+    &[data-mode="daily"] {
+        #archive-menu {
+            display: block !important;
+        }
+
+        #results-next {
+            display: none;
+        }
+    }
+
     &:not([data-page=""]) #menu {
         display: none;
         opacity: 0;

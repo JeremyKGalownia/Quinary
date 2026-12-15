@@ -155,7 +155,7 @@
             color: var(--on-correct);
         }
 
-        #results-next {
+        #results-next, #archive-menu {
             background: var(--present);
             color: var(--on-present);
         }
@@ -163,6 +163,10 @@
         #results-copy {
             background: var(--absent);
             color: var(--on-absent);
+        }
+
+        #archive-menu {
+            display: none;
         }
     }
 

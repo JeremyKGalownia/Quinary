@@ -1,0 +1,232 @@
+#archive-picker {
+    width: min(calc(100vw - 32px), 360px);
+    max-width: none;
+    margin: auto;
+    padding: 22px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    color: var(--txt);
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition: all 0.18s ease allow-discrete;
+    display: none;
+    isolation: isolate;
+    z-index: 10;
+
+    &[open] {
+        opacity: 1;
+        transform: none;
+        display: block;
+    }
+
+    &::backdrop {
+        background: color-mix(in srgb, var(--bg) 40%, transparent);
+        backdrop-filter: blur(10px);
+        opacity: 0;
+        transition: all 0.32s ease allow-discrete;
+    }
+
+    &[open]::backdrop {
+        opacity: 1;
+    }
+
+    &[open].closing {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    &[open].closing::backdrop {
+        opacity: 0;
+    }
+
+    @starting-style {
+        &[open] {
+            opacity: 0;
+            transform: translateY(8px) scale(0.98);
+        }
+
+        &[open]::backdrop {
+            opacity: 0;
+        }
+    }
+}
+
+#close-archive {
+    position: absolute;
+    right: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--border-active);
+    opacity: 0.7;
+    font-size: 1.6rem;
+    transition: scale 0.2s ease;
+
+    &:active {
+        scale: 0.95;
+    }
+}
+
+.archive-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+
+    .date-stuff {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    strong {
+        font-size: 1rem;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        user-select: none;
+        border-bottom: 1px dashed var(--border-active);
+    }
+
+    #date-picker {
+        visibility: hidden;
+        position: absolute;
+        z-index: -1;
+    }
+
+    button {
+        display: grid;
+        place-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--surface-raised);
+        color: var(--txt);
+        font-size: 1.3rem;
+        line-height: 1;
+        transition: scale 0.2s ease, opacity 0.2s ease;
+
+        &:active:not(:disabled) {
+            scale: 0.92;
+        }
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+    }
+}
+
+.archive-weekdays,
+#archive-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.archive-weekdays {
+    margin-bottom: 6px;
+
+    span {
+        text-align: center;
+        color: var(--txt-muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+    }
+}
+
+.archive-day {
+    display: grid;
+    place-content: center;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: var(--surface-raised);
+    color: var(--txt);
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition: filter 0.2s ease, scale 0.2s ease;
+
+    &:is(a) {
+        &:hover {
+            filter: brightness(1.15);
+        }
+
+        &:active {
+            scale: 0.92;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--txt);
+            outline-offset: 2px;
+        }
+    }
+
+    &.won {
+        background: var(--correct);
+        color: var(--on-correct);
+    }
+
+    &.lost {
+        background: var(--absent);
+        color: var(--on-absent);
+    }
+
+    &.not-attempted {
+        background: var(--surface-raised);
+    }
+
+    &.playing {
+        background: var(--present);
+        color: var(--on-present);
+    }
+
+    &.today {
+        outline: 2px solid var(--border-active);
+        outline-offset: 2px;
+    }
+
+    &.unavailable {
+        background: transparent;
+        color: var(--txt-muted);
+        opacity: 0.35;
+        font-weight: 500;
+    }
+}
+
+.archive-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 16px;
+    color: var(--txt-muted);
+    font-size: 0.72rem;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    i {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: var(--surface-raised);
+    }
+
+    .won {
+        background: var(--correct);
+    }
+
+    .lost {
+        background: var(--absent);
+    }
+
+    .playing {
+        background: var(--present);
+    }
+}

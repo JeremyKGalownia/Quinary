@@ -1,12 +1,13 @@
-import "./js/theme.js";
-import { dailyWords } from "./js/data.js";
-import { initGame, newGame, stopGame, setSettings } from "./js/game.js";
-import { displayResults, closeResults } from "./js/results.js";
-import { showStatistics } from "./js/statistics.js";
-import { closeOptions } from "./js/options.js";
-import { refreshSettingsPage } from "./js/settings.js";
-import "./js/transfer.js";
-import { enableWorker, disableWorker } from "./js/offline.js";
+import './js/theme.js';
+import { dailyWords } from './js/data.js';
+import { initGame, newGame, stopGame, setSettings } from './js/game.js';
+import { displayResults, closeResults } from './js/results.js';
+import { showStatistics } from './js/statistics.js';
+import { closeOptions } from './js/options.js';
+import { refreshSettingsPage } from './js/settings.js';
+import './js/transfer.js';
+import './js/archive.js';
+import { enableWorker, disableWorker } from './js/offline.js';
 
 const rootData = document.documentElement.dataset;
 const defaultSettings = {
@@ -16,22 +17,31 @@ const defaultSettings = {
 	movePosition: true,
 	cacheWords: true,
 	storeHistory: true,
-	serviceWorker: true
+	serviceWorker: true,
 };
-const label = document.getElementById("subname");
+const label = document.getElementById('subname');
 let routeQueue = Promise.resolve();
 const settings = resolveSettings();
 
 function isDateKey(value) {
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) return false;
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')) return false;
 	const date = new Date(`${value}T00:00:00Z`);
 	return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function formatShortDate(value) {
+	return new Intl.DateTimeFormat('en-US', {
+		month: 'short',
+		day: 'numeric',
+		year: 'numeric',
+		timeZone: 'UTC',
+	}).format(new Date(`${value}T00:00:00Z`));
 }
 
 function readObject(value) {
 	try {
 		const parsed = JSON.parse(value);
-		return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+		return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
 	} catch {
 		return {};
 	}
@@ -40,7 +50,7 @@ function readObject(value) {
 function resolveSettings() {
 	let savedValue = null;
 	try {
-		savedValue = localStorage.getItem("quinary_settings");
+		savedValue = localStorage.getItem('quinary_settings');
 	} catch {}
 
 	const saved = readObject(savedValue);
@@ -53,53 +63,61 @@ function resolveSettings() {
 }
 
 async function handleRoute() {
-	const results = document.getElementById("results");
+	const results = document.getElementById('results');
 	const shouldFade = results.open;
-	const [page, query = ""] = location.hash.slice(2).split("?");
+	const [page, query = ''] = location.hash.slice(2).split('?');
 	const params = new URLSearchParams(query);
-	const mode = params.get("mode");
+	const mode = params.get('mode');
 
 	if (
-		!["", "play", "settings", "statistics"].includes(page) ||
-		(page === "play" && !["daily", "infinite"].includes(mode))
+		!['', 'play', 'settings', 'statistics'].includes(page) ||
+		(page === 'play' && !['daily', 'infinite'].includes(mode))
 	) {
 		location.replace(location.pathname + location.search);
 		return;
 	}
 	let restoredRes = null;
 	closeOptions();
-	if (page === "play") {
-		const requestedDate = params.get("date");
+	if (page !== 'play') rootData.mode = '';
+	if (page === 'play') {
+		const requestedDate = params.get('date');
 		let forcedDate = null;
-		if (mode === "daily" && requestedDate) {
+		rootData.mode = mode;
+		if (mode === 'daily' && requestedDate) {
 			if (
 				isDateKey(requestedDate) &&
-				typeof dailyWords[requestedDate] === "string" &&
+				requestedDate <= new Date().toLocaleDateString('en-CA') &&
+				typeof dailyWords[requestedDate] === 'string' &&
 				dailyWords[requestedDate]
 			) {
 				forcedDate = requestedDate;
 			} else {
-				params.delete("date");
+				params.delete('date');
 				const updatedQuery = params.toString();
 				history.replaceState(
 					null,
-					"",
-					`${location.pathname}${location.search}#/${page}${updatedQuery ? `?${updatedQuery}` : ""}`,
+					'',
+					`${location.pathname}${location.search}#/${page}${updatedQuery ? `?${updatedQuery}` : ''}`,
 				);
 			}
 		}
-		label.textContent = mode === "daily" ? "Daily" : "Infinite";
+		label.textContent =
+			mode === 'daily' ?
+				forcedDate && forcedDate !== new Date().toLocaleDateString('en-CA') ?
+					`Daily - ${formatShortDate(forcedDate)}`
+				:	'Daily'
+			:	'Infinite';
 		restoredRes = await newGame(mode, forcedDate, shouldFade);
-	} else if (page === "statistics") {
+	} else if (page === 'statistics') {
 		const stopPromise = stopGame(shouldFade);
-		label.textContent = "Statistics";
+		label.textContent = 'Statistics';
 		rootData.page = page;
 		showStatistics();
 		closeResults();
 		await stopPromise;
-	} else if (page === "settings") {
+	} else if (page === 'settings') {
 		const stopPromise = stopGame(shouldFade);
-		label.textContent = "Settings";
+		label.textContent = 'Settings';
 		rootData.page = page;
 		refreshSettingsPage();
 		closeResults();
@@ -107,7 +125,7 @@ async function handleRoute() {
 	} else {
 		const stopPromise = stopGame(shouldFade);
 		rootData.page = page;
-		label.textContent = "Home";
+		label.textContent = 'Home';
 		closeResults();
 		await stopPromise;
 	}
@@ -120,31 +138,31 @@ function scheduleRoute() {
 	routeQueue = routeQueue
 		.catch(() => {})
 		.then(handleRoute)
-		.catch((error) => console.error("Route change failed:", error));
+		.catch((error) => console.error('Route change failed:', error));
 	return routeQueue;
 }
 
 async function syncWorker() {
-	if (!("serviceWorker" in navigator)) return;
+	if (!('serviceWorker' in navigator)) return;
 	if (settings.serviceWorker) await enableWorker();
 	else if ((await navigator.serviceWorker.getRegistrations()).length) await disableWorker();
 }
 
-if (document.readyState === "complete") syncWorker();
-else window.addEventListener("load", syncWorker);
+if (document.readyState === 'complete') syncWorker();
+else window.addEventListener('load', syncWorker);
 
-document.addEventListener("click", (event) => {
-	const link = event.target.closest("a");
+document.addEventListener('click', (event) => {
+	const link = event.target.closest('a');
 	if (
-		!link?.hasAttribute("data-link") ||
-		link.hasAttribute("data-stat-filter") ||
+		!link?.hasAttribute('data-link') ||
+		link.hasAttribute('data-stat-filter') ||
 		event.button !== 0 ||
 		event.ctrlKey ||
 		event.metaKey ||
 		event.shiftKey ||
 		event.altKey ||
-		link.target === "_blank" ||
-		link.hasAttribute("download")
+		link.target === '_blank' ||
+		link.hasAttribute('download')
 	)
 		return;
 
@@ -157,9 +175,9 @@ document.addEventListener("click", (event) => {
 	else location.hash = url.hash;
 });
 
-window.addEventListener("hashchange", scheduleRoute);
+window.addEventListener('hashchange', scheduleRoute);
 initGame();
 setSettings(settings);
 for (const [key, value] of Object.entries(settings)) rootData[key] = String(value);
 await scheduleRoute();
-rootData.ready = "true";
+rootData.ready = 'true';

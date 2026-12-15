@@ -1,41 +1,41 @@
-import { closeDialog } from "./dialog.js";
+import { closeDialog } from './dialog.js';
 
-const resultsPanel = document.getElementById("results");
-const resultsSubtitle = document.getElementById("results-subtitle");
-const resultsWord = document.getElementById("results-word");
-const resultsDictionary = document.getElementById("results-dictionary");
-const resultsTotal = document.getElementById("result-total");
-const resultsAverage = document.getElementById("result-average");
-const resultsFastest = document.getElementById("result-fastest");
-const resultsSlowest = document.getElementById("result-slowest");
-const resultsFirst = document.getElementById("result-first");
-const resultsGuesses = document.getElementById("result-guesses");
-const resultsLetters = document.getElementById("result-letters");
-const resultsCopy = document.getElementById("results-copy");
-const resultsNext = document.getElementById("results-next");
-const resultsMode = document.getElementById("result-mode");
-const streak = document.getElementById("streak");
-const close = document.getElementById("close-results");
+const resultsPanel = document.getElementById('results');
+const resultsSubtitle = document.getElementById('results-subtitle');
+const resultsWord = document.getElementById('results-word');
+const resultsDictionary = document.getElementById('results-dictionary');
+const resultsTotal = document.getElementById('result-total');
+const resultsAverage = document.getElementById('result-average');
+const resultsFastest = document.getElementById('result-fastest');
+const resultsSlowest = document.getElementById('result-slowest');
+const resultsFirst = document.getElementById('result-first');
+const resultsGuesses = document.getElementById('result-guesses');
+const resultsLetters = document.getElementById('result-letters');
+const resultsCopy = document.getElementById('results-copy');
+const resultsNext = document.getElementById('results-next');
+const resultsMode = document.getElementById('result-mode');
+const streak = document.getElementById('streak');
+const close = document.getElementById('close-results');
 
 function formatTime(ms) {
-	return Number.isFinite(ms) ? `${(ms / 1000).toFixed(2)}s` : "-";
+	return Number.isFinite(ms) ? `${(ms / 1000).toFixed(2)}s` : '-';
 }
 
 function buildCopyText(stats) {
-	const score = stats.won ? `${stats.guesses}/6` : "X/6";
-	const pattern = stats.guessPattern || "";
+	const score = stats.won ? `${stats.guesses}/6` : 'X/6';
+	const pattern = stats.guessPattern || '';
 
-	if (stats.gameMode === "daily") return `Quinary Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
+	if (stats.gameMode === 'daily') return `Quinary Daily - ${formatPuzzleDate(stats.date)}\n${score}\n\n${pattern}`;
 	return `Quinary Infinite\n${stats.word.toUpperCase()} - ${score}\n\n${pattern}`;
 }
 
 function formatPuzzleDate(date) {
-	if (!date) return "";
-	return new Intl.DateTimeFormat("en-US", {
-		month: "long",
-		day: "numeric",
-		year: "numeric",
-		timeZone: "UTC",
+	if (!date) return '';
+	return new Intl.DateTimeFormat('en-US', {
+		month: 'long',
+		day: 'numeric',
+		year: 'numeric',
+		timeZone: 'UTC',
 	}).format(new Date(`${date}T00:00:00Z`));
 }
 
@@ -51,9 +51,9 @@ function displayResults(stats) {
 	resultsFirst.textContent = formatTime(stats.firstGuessMs);
 	resultsGuesses.textContent = `${stats.guesses} / 6`;
 	resultsLetters.textContent = `${stats.lettersUsed.size} / 26`;
-	resultsNext.textContent = stats.gameMode === "daily" ? "Play Infinite" : "Play Again";
-	resultsMode.textContent = stats.hardcore ? "Hardcore" : "Regular";
-	resultsCopy.textContent = "Copy Result";
+	resultsNext.textContent = stats.gameMode === 'daily' ? 'Play Infinite' : 'Play Again';
+	resultsMode.textContent = stats.hardcore ? 'Hardcore' : 'Regular';
+	resultsCopy.textContent = 'Copy Result';
 
 	close.onclick = () => closeResults();
 
