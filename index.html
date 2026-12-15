@@ -47,21 +47,15 @@
 					location.replace(location.pathname + location.search);
 				else document.documentElement.dataset.page = page;
 			} else document.documentElement.dataset.page = '';
+
 			function isNonChromium() {
-				if (navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) {
-					const hasChromium = navigator.userAgentData.brands.some((item) => item.brand === 'Chromium');
-					return !hasChromium;
-				}
-				const isChromiumObject = Boolean(window.chrome);
-				const isChromiumUA = /Chrome|Chromium|Edg|OPR|Brave/i.test(navigator.userAgent);
-				const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-
-				if (isIOS) return true;
-
-				return !(isChromiumObject || isChromiumUA);
+				if (navigator.userAgentData && Array.isArray(navigator.userAgentData.brands))
+					return !navigator.userAgentData.brands.some((item) => item.brand === 'Chromium');
+				if (/iPad|iPhone|iPod/.test(navigator.userAgent)) return true;
+				return !(!!window.chrome || /Chrome|Chromium|Edg|OPR|Brave/i.test(navigator.userAgent));
 			}
 
-			if (isNonChromium()) alert("This site is known to not work as well with non-chromium browsers.")
+			if (isNonChromium()) alert('This site is known to not work as well with non-chromium browsers. It will still work, but aspects may be strange.');
 		</script>
 	</head>
 	<body>
@@ -155,7 +149,7 @@
 					<strong id="archive-month"></strong>
 					<input type="month" id="date-picker" />
 				</div>
-				
+
 				<button id="archive-next" type="button" aria-label="Next month">
 					<svg
 						xmlns="http://www.w3.org/2000/svg"

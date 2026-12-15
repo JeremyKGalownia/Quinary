@@ -1,4 +1,4 @@
-import { validSolutions, validGuesses, dailyWords } from "./data.js";
+import { validSolutions, validGuesses, dailyWords } from './data.js';
 import {
 	getCellCharacter,
 	initGrid,
@@ -10,14 +10,14 @@ import {
 	resetGrid,
 	fadeCells,
 	showGuessError,
-} from "./grid.js";
+} from './grid.js';
 
-import { initKeyboard, resetKeyboard, setKeyState } from "./keyboard.js";
-import { createTimer } from "./timer.js";
-import { getGameStats, recordGame } from "./stats.js";
-import { closeResults, displayResults } from "./results.js";
-import { xor } from "./checker.js";
-import { setActions } from "./options.js";
+import { initKeyboard, resetKeyboard, setKeyState } from './keyboard.js';
+import { createTimer } from './timer.js';
+import { getGameStats, recordGame } from './stats.js';
+import { closeResults, displayResults } from './results.js';
+import { xor } from './checker.js';
+import { setActions } from './options.js';
 
 const settings = {
 	showTimer: true,
@@ -32,16 +32,16 @@ const settings = {
 const rootData = document.documentElement.dataset;
 const keyQueue = [];
 const guessPatternMap = {
-	correct: "🟩",
-	present: "🟨",
-	absent: "⬛",
+	correct: '🟩',
+	present: '🟨',
+	absent: '⬛',
 };
 
 const guessData = [];
 let allStats;
 let mode;
 let puzzleDate = null;
-let progressKey = "";
+let progressKey = '';
 let timer = null;
 let animController = null;
 let keyQueuePromise = null;
@@ -49,12 +49,12 @@ let restoreAnimationPromise = null;
 let gameRouteActive = false;
 let isAnimating = false;
 let isPlaying = true;
-let gameStatus = "playing";
+let gameStatus = 'playing';
 let hardcoreRun = false;
 let timerWasRunning = false;
-let targetWord = "";
+let targetWord = '';
 let typedWord = Array(5);
-let guessPattern = "";
+let guessPattern = '';
 let currentCol = 0;
 let currentRow = 0;
 
@@ -63,7 +63,7 @@ function setHardcoreRun(value) {
 }
 
 function setHardcoreEnabled(enabled) {
-	if (!gameRouteActive || gameStatus !== "playing") return;
+	if (!gameRouteActive || gameStatus !== 'playing') return;
 	if (!enabled) setHardcoreRun(false);
 	else if (guessData.length <= 1) setHardcoreRun(true);
 
@@ -71,10 +71,10 @@ function setHardcoreEnabled(enabled) {
 }
 
 function saveGameProgress() {
-	if (!gameRouteActive || !targetWord || (mode === "infinite" && gameStatus !== "playing")) return;
+	if (!gameRouteActive || !targetWord || (mode === 'infinite' && gameStatus !== 'playing')) return;
 
 	const saved = {
-		date: mode === "daily" ? puzzleDate : undefined,
+		date: mode === 'daily' ? puzzleDate : undefined,
 		target: targetWord,
 		guessData: [...guessData],
 		currentGuess: typedWord,
@@ -92,7 +92,7 @@ function saveGameProgress() {
 function getGameProgress(key) {
 	try {
 		const stored = JSON.parse(xor(atob(localStorage.getItem(key))));
-		if (!stored || typeof stored !== "object" || Array.isArray(stored)) return;
+		if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return;
 		return stored;
 	} catch {
 		return;
@@ -100,15 +100,15 @@ function getGameProgress(key) {
 }
 
 function getDailyStatus(date) {
-	const key = date === new Date().toLocaleDateString("en-CA") ? "daily_progress" : `daily_${date}_progress`;
+	const key = date === new Date().toLocaleDateString('en-CA') ? 'daily_progress' : `daily_${date}_progress`;
 	const saved = getGameProgress(key);
 	if (!saved || saved.date !== date) return null;
-	if (saved.status === "won" || saved.status === "lost") return saved.status;
+	if (saved.status === 'won' || saved.status === 'lost') return saved.status;
 
 	const started =
 		(Array.isArray(saved.guessData) && saved.guessData.length > 0) ||
 		(Array.isArray(saved.currentGuess) && saved.currentGuess.some(Boolean));
-	return started ? "playing" : null;
+	return started ? 'playing' : null;
 }
 
 function restoreGameProgress() {
@@ -119,14 +119,14 @@ function restoreGameProgress() {
 		return { ok: false };
 	}
 
-	const status = progress?.status ?? "playing";
+	const status = progress?.status ?? 'playing';
 	let previousGuessTime = -1;
 	const validGuessData =
 		Array.isArray(progress?.guessData) &&
 		progress.guessData.length <= 6 &&
 		progress.guessData.every((entry) => {
 			if (
-				typeof entry?.word !== "string" ||
+				typeof entry?.word !== 'string' ||
 				!/^[a-z]{5}$/i.test(entry.word) ||
 				!Number.isFinite(entry.elapsedMs) ||
 				entry.elapsedMs < previousGuessTime
@@ -139,16 +139,16 @@ function restoreGameProgress() {
 	if (
 		!progress ||
 		!validGuessData ||
-		typeof progress.target !== "string" ||
+		typeof progress.target !== 'string' ||
 		!/^[a-z]{5}$/i.test(progress.target) ||
-		(mode === "daily" && progress.date !== puzzleDate) ||
-		!["playing", "won", "lost"].includes(status) ||
-		(status === "playing" && progress.guessData.length >= 6) ||
-		(status === "won" && progress.guessData.at(-1)?.word.toLowerCase() !== progress.target.toLowerCase()) ||
-		(status === "lost" && progress.guessData.length !== 6) ||
+		(mode === 'daily' && progress.date !== puzzleDate) ||
+		!['playing', 'won', 'lost'].includes(status) ||
+		(status === 'playing' && progress.guessData.length >= 6) ||
+		(status === 'won' && progress.guessData.at(-1)?.word.toLowerCase() !== progress.target.toLowerCase()) ||
+		(status === 'lost' && progress.guessData.length !== 6) ||
 		!Number.isFinite(progress.elapsedMs ?? 0) ||
 		(progress.elapsedMs ?? 0) < 0 ||
-		(progress.hardcore !== undefined && typeof progress.hardcore !== "boolean")
+		(progress.hardcore !== undefined && typeof progress.hardcore !== 'boolean')
 	)
 		return { ok: false };
 
@@ -157,11 +157,11 @@ function restoreGameProgress() {
 	guessData.push(...progress.guessData);
 	currentRow = 0;
 	currentCol = 0;
-	guessPattern = "";
+	guessPattern = '';
 	const savedGuess = Array.isArray(progress.currentGuess) ? progress.currentGuess : [];
-	const gridEl = document.getElementById("grid");
+	const gridEl = document.getElementById('grid');
 	typedWord = Array.from({ length: 5 }, (_, index) =>
-		typeof savedGuess[index] === "string" && /^[a-z]$/i.test(savedGuess[index]) ?
+		typeof savedGuess[index] === 'string' && /^[a-z]$/i.test(savedGuess[index]) ?
 			savedGuess[index].toLowerCase()
 		:	null,
 	);
@@ -170,11 +170,11 @@ function restoreGameProgress() {
 		Number.isInteger(progress.currentCol) ? Math.max(0, Math.min(5, progress.currentCol))
 		: firstEmpty === -1 ? 5
 		: firstEmpty;
-	gameStatus = progress.status ?? "playing";
-	isPlaying = gameStatus === "playing";
+	gameStatus = progress.status ?? 'playing';
+	isPlaying = gameStatus === 'playing';
 
-	const savedHardcore = typeof progress.hardcore === "boolean" ? progress.hardcore : false;
-	if (gameStatus !== "playing") setHardcoreRun(savedHardcore);
+	const savedHardcore = typeof progress.hardcore === 'boolean' ? progress.hardcore : false;
+	if (gameStatus !== 'playing') setHardcoreRun(savedHardcore);
 	else if (guessData.length <= 1) setHardcoreRun(settings.hardcore);
 	else setHardcoreRun(savedHardcore && settings.hardcore);
 
@@ -182,7 +182,7 @@ function restoreGameProgress() {
 
 	const rows = [];
 
-	gridEl.classList.add("no-animate");
+	gridEl.classList.add('no-animate');
 	for (const { word: guess } of guessData) {
 		const row = currentRow++;
 		const result = scoreGuess(guess.toLowerCase(), targetWord);
@@ -191,24 +191,24 @@ function restoreGameProgress() {
 			setCellCharacter(row, col, guess[col], false);
 			setCellState(row, col, result[col]);
 			setKeyState(guess[col].toUpperCase(), result[col]);
-			guessPattern += guessPatternMap[result[col]] ?? "☒";
+			guessPattern += guessPatternMap[result[col]] ?? '☒';
 		}
 
-		guessPattern += "\n";
+		guessPattern += '\n';
 	}
 
 	for (let col = 0; col < typedWord.length; col++)
 		if (typedWord[col]) setCellCharacter(currentRow, col, typedWord[col]);
 
 	const shouldResumeTimer =
-		gameStatus === "playing" && (typedWord.some(Boolean) || guessData.length > 0 || (progress.elapsedMs ?? 0) > 0);
+		gameStatus === 'playing' && (typedWord.some(Boolean) || guessData.length > 0 || (progress.elapsedMs ?? 0) > 0);
 
-	if (gameStatus === "playing") setCellActive(currentRow, Math.min(currentCol, 4));
+	if (gameStatus === 'playing') setCellActive(currentRow, Math.min(currentCol, 4));
 	else timer.stop();
 	if (shouldResumeTimer) timer.start();
 
 	void gridEl.offsetWidth;
-	gridEl.classList.remove("no-animate");
+	gridEl.classList.remove('no-animate');
 
 	return { ok: true };
 }
@@ -218,23 +218,23 @@ function scoreGuess(guess, target) {
 	const result = Array(5);
 
 	for (let i = 0; i < 5; i++) {
-		if (guess[i] === target[i]) result[i] = "correct";
+		if (guess[i] === target[i]) result[i] = 'correct';
 		else remaining[target[i]] = (remaining[target[i]] || 0) + 1;
 	}
 
 	for (let i = 0; i < 5; i++) {
-		if (result[i] === "correct") continue;
+		if (result[i] === 'correct') continue;
 		if (remaining[guess[i]] > 0) {
-			result[i] = "present";
+			result[i] = 'present';
 			remaining[guess[i]]--;
-		} else result[i] = "absent";
+		} else result[i] = 'absent';
 	}
 
 	return result;
 }
 
 function enqueuKey(key) {
-	if (rootData.ready !== "true" || !isPlaying) return;
+	if (rootData.ready !== 'true') return;
 	keyQueue.push(key);
 	proccessKeyQueue();
 }
@@ -243,11 +243,10 @@ async function proccessKeyQueue() {
 	if (keyQueuePromise) return;
 
 	keyQueuePromise = (async () => {
-		while (keyQueue.length && isPlaying) await handleKey(keyQueue.shift());
+		while (keyQueue.length) await handleKey(keyQueue.shift());
 	})().finally(() => {
 		keyQueuePromise = null;
-		if (isPlaying && keyQueue.length) proccessKeyQueue();
-		else if (!isPlaying) keyQueue.length = 0;
+		if (keyQueue.length) proccessKeyQueue();
 	});
 }
 
@@ -257,9 +256,9 @@ function getResults() {
 	const letters = guessData.flatMap(({ word }) => [...word.toUpperCase()]);
 	return {
 		word: targetWord,
-		date: mode === "daily" ? puzzleDate : null,
+		date: mode === 'daily' ? puzzleDate : null,
 		guessPattern,
-		won: gameStatus === "won",
+		won: gameStatus === 'won',
 		gameMode: mode,
 		totalMs: timer.getTimeMs(),
 		averageGuessMs: times.length ? times.reduce((sum, time) => sum + time, 0) / times.length : null,
@@ -274,13 +273,17 @@ function getResults() {
 }
 
 async function handleKey(inputKey) {
-	if (restoreAnimationPromise) await restoreAnimationPromise;
-	if (isAnimating || gameStatus !== "playing" || !isPlaying) return;
 	const key = inputKey.toUpperCase();
+	if (restoreAnimationPromise) await restoreAnimationPromise;
+	if ((gameStatus === 'won' || gameStatus === 'lost') && key === 'ENTER') {
+		displayResults(getResults());
+		return;
+	}
+	if (isAnimating || gameStatus !== 'playing' || !isPlaying) return;
 
 	switch (key) {
-		case "ENTER": {
-			const word = typedWord.join("").toLowerCase();
+		case 'ENTER': {
+			const word = typedWord.join('').toLowerCase();
 			if (word.length < 5) return;
 
 			if (!validGuesses.has(word)) {
@@ -288,7 +291,7 @@ async function handleKey(inputKey) {
 				return;
 			}
 
-			const hardcoreError = validateHardcore(typedWord.join(""));
+			const hardcoreError = validateHardcore(typedWord.join(''));
 			if (hardcoreError) {
 				keyQueue.length = 0;
 				showGuessError(hardcoreError);
@@ -301,13 +304,13 @@ async function handleKey(inputKey) {
 			const result = scoreGuess(word, targetWord);
 
 			for (let i = 0; i < 5; i++) {
-				guessPattern += guessPatternMap[result[i]] ?? "☒";
+				guessPattern += guessPatternMap[result[i]] ?? '☒';
 				setCellState(currentRow, i, result[i]);
 			}
 
-			const oldTypedWord = typedWord.join("").toUpperCase();
+			const oldTypedWord = typedWord.join('').toUpperCase();
 			guessData.push({ word, elapsedMs: timer.getTimeMs() });
-			guessPattern += "\n";
+			guessPattern += '\n';
 			currentRow++;
 			currentCol = 0;
 			typedWord = Array(5);
@@ -315,7 +318,7 @@ async function handleKey(inputKey) {
 			const won = word === targetWord;
 
 			if (won || currentRow === 6) {
-				gameStatus = won ? "won" : "lost";
+				gameStatus = won ? 'won' : 'lost';
 				isPlaying = false;
 				timer.stop();
 				if (settings.storeHistory)
@@ -328,13 +331,13 @@ async function handleKey(inputKey) {
 						elapsedMs: timer.getTimeMs(),
 						hardcore: hardcoreRun,
 					});
-				if (mode === "infinite")
+				if (mode === 'infinite')
 					try {
 						localStorage.removeItem(progressKey);
 					} catch {}
 			}
 
-			if (mode === "daily" || !won) saveGameProgress();
+			if (mode === 'daily' || !won) saveGameProgress();
 
 			isAnimating = true;
 			animController = new AbortController();
@@ -351,7 +354,7 @@ async function handleKey(inputKey) {
 				isAnimating = false;
 			}
 
-			if (won || gameStatus === "lost") {
+			if (won || gameStatus === 'lost') {
 				displayResults(getResults());
 				return;
 			}
@@ -360,10 +363,10 @@ async function handleKey(inputKey) {
 			break;
 		}
 
-		case "BACKSPACE":
+		case 'BACKSPACE':
 			if (getCellCharacter(currentRow, currentCol)) {
 				typedWord[currentCol] = null;
-				setCellCharacter(currentRow, currentCol, "");
+				setCellCharacter(currentRow, currentCol, '');
 				saveGameProgress();
 				return;
 			}
@@ -371,7 +374,7 @@ async function handleKey(inputKey) {
 			if (currentCol < 1) return;
 
 			typedWord[currentCol - 1] = null;
-			setCellCharacter(currentRow, --currentCol, "");
+			setCellCharacter(currentRow, --currentCol, '');
 			setCellActive(currentRow, currentCol);
 			saveGameProgress();
 
@@ -393,7 +396,7 @@ async function handleKey(inputKey) {
 }
 
 function validateHardcore(guess) {
-	if (rootData.hardcore !== "true" || !guessData.length) return null;
+	if (rootData.hardcore !== 'true' || !guessData.length) return null;
 
 	const fixed = Array(5);
 	const misplaced = Array.from({ length: 5 }, () => new Set());
@@ -404,9 +407,9 @@ function validateHardcore(guess) {
 		const rowCounts = Object.create(null);
 
 		for (let i = 0; i < 5; i++) {
-			if (result[i] === "correct") fixed[i] = word[i];
-			if (result[i] === "present") misplaced[i].add(word[i]);
-			if (result[i] !== "absent") rowCounts[word[i]] = (rowCounts[word[i]] || 0) + 1;
+			if (result[i] === 'correct') fixed[i] = word[i];
+			if (result[i] === 'present') misplaced[i].add(word[i]);
+			if (result[i] !== 'absent') rowCounts[word[i]] = (rowCounts[word[i]] || 0) + 1;
 		}
 
 		for (const [letter, count] of Object.entries(rowCounts))
@@ -414,19 +417,19 @@ function validateHardcore(guess) {
 	}
 
 	for (let i = 0; i < 5; i++) {
-		if (fixed[i] && guess[i] !== fixed[i]) return "Keep green letters in their positions";
-		if (misplaced[i].has(guess[i])) return "Move yellow letters to different positions";
+		if (fixed[i] && guess[i] !== fixed[i]) return 'Keep green letters in their positions';
+		if (misplaced[i].has(guess[i])) return 'Move yellow letters to different positions';
 	}
 
 	for (const [letter, count] of Object.entries(requiredCounts))
 		if ([...guess].filter((character) => character === letter).length < count)
-			return "Use all revealed letters, including duplicates";
+			return 'Use all revealed letters, including duplicates';
 
 	return null;
 }
 
 function setSettings(newSettings) {
-	if (!newSettings || typeof newSettings !== "object") return;
+	if (!newSettings || typeof newSettings !== 'object') return;
 
 	for (const [key, value] of Object.entries(newSettings)) {
 		if (!Object.hasOwn(settings, key) || typeof settings[key] !== typeof value) continue;
@@ -434,7 +437,7 @@ function setSettings(newSettings) {
 	}
 
 	try {
-		localStorage.setItem("quinary_settings", JSON.stringify(settings));
+		localStorage.setItem('quinary_settings', JSON.stringify(settings));
 	} catch {}
 }
 
@@ -448,8 +451,8 @@ function onSwitch(dir, absolute = false) {
 	if (absolute) currentCol = Math.max(0, Math.min(4, Number(dir)));
 	else if (dir === -1) currentCol = Math.max(0, currentCol - 1);
 	else if (dir === 1) currentCol = Math.min(4, currentCol + 1);
-	else if (dir === "start") currentCol = 0;
-	else if (dir === "end") currentCol = 4;
+	else if (dir === 'start') currentCol = 0;
+	else if (dir === 'end') currentCol = 4;
 	else return;
 
 	setCellActive(currentRow, currentCol);
@@ -457,7 +460,7 @@ function onSwitch(dir, absolute = false) {
 
 function initGame() {
 	try {
-		const settings = JSON.parse(localStorage.getItem("quinary_settings"));
+		const settings = JSON.parse(localStorage.getItem('quinary_settings'));
 		for (const [setting, value] of Object.entries(settings)) rootData[setting] = value;
 	} catch {}
 	initKeyboard(enqueuKey, onSwitch);
@@ -468,66 +471,66 @@ function initGame() {
 			timer?.stop();
 		},
 		() => {
-			if (timerWasRunning && isPlaying && gameStatus === "playing") timer?.start();
+			if (timerWasRunning && isPlaying && gameStatus === 'playing') timer?.start();
 			timerWasRunning = false;
 		},
 	);
-	window.addEventListener("pagehide", saveGameProgress);
+	window.addEventListener('pagehide', saveGameProgress);
 }
 
 async function newGame(gamemode, forcedDate = null, shouldFade = false) {
 	closeResults();
 	await stopGame(shouldFade);
 
-	targetWord = "";
+	targetWord = '';
 	mode = gamemode;
-	puzzleDate = gamemode === "daily" ? (forcedDate ?? new Date().toLocaleDateString("en-CA")) : null;
+	puzzleDate = gamemode === 'daily' ? (forcedDate ?? new Date().toLocaleDateString('en-CA')) : null;
 	allStats = await getGameStats();
 	progressKey =
-		gamemode === "daily" && puzzleDate !== new Date().toLocaleDateString("en-CA") ?
+		gamemode === 'daily' && puzzleDate !== new Date().toLocaleDateString('en-CA') ?
 			`daily_${puzzleDate}_progress`
 		:	`${gamemode}_progress`;
 
 	isPlaying = true;
-	gameStatus = "playing";
+	gameStatus = 'playing';
 	setHardcoreRun(settings.hardcore);
 	guessData.length = 0;
 	typedWord = Array(5);
-	guessPattern = "";
+	guessPattern = '';
 	currentCol = 0;
 	currentRow = 0;
 	resetKeyboard();
 	resetGrid();
 
 	timer = createTimer({
-		displayEl: document.getElementById("time"),
+		displayEl: document.getElementById('time'),
 	});
 	gameRouteActive = true;
 
-	const restored = await restoreGameProgress();
+	const restored = restoreGameProgress();
 
-	if (restored.ok && shouldFade && gameStatus === "playing") {
-		const gridEl = document.getElementById("grid");
-		gridEl.classList.remove("restoring");
-		gridEl.classList.add("restoring");
+	if (restored.ok && shouldFade && gameStatus === 'playing') {
+		const gridEl = document.getElementById('grid');
+		gridEl.classList.remove('restoring');
+		gridEl.classList.add('restoring');
 		try {
 			const fades = gridEl
 				.getAnimations({ subtree: true })
-				.filter((animation) => animation.animationName === "fade-cells");
+				.filter((animation) => animation.animationName === 'fade-cells');
 			await Promise.all(fades.map((animation) => animation.finished.catch(() => {})));
 		} finally {
-			gridEl.classList.remove("restoring");
+			gridEl.classList.remove('restoring');
 		}
 	}
 
-	if (restored.ok && gameStatus !== "playing") return getResults();
+	if (restored.ok && gameStatus !== 'playing') return getResults();
 	if (restored.ok) return;
 
 	targetWord =
-		gamemode === "daily" ?
+		gamemode === 'daily' ?
 			dailyWords[puzzleDate]
 		:	validSolutions[Math.floor(Math.random() * validSolutions.length)];
-	if (!targetWord) throw new Error("Unable to select a target word.");
+	if (!targetWord) throw new Error('Unable to select a target word.');
 	setCellActive(0, 0);
 }
 
@@ -571,11 +574,21 @@ function importProgress(progress) {
 		} catch {}
 
 	for (const [key, saved] of Object.entries(progress ?? {})) {
-		if (!progressKeyPattern.test(key) || !saved || typeof saved !== "object" || Array.isArray(saved)) continue;
+		if (!progressKeyPattern.test(key) || !saved || typeof saved !== 'object' || Array.isArray(saved)) continue;
 		try {
 			localStorage.setItem(key, btoa(xor(JSON.stringify(saved))));
 		} catch {}
 	}
 }
 
-export { getDailyStatus, exportProgress, importProgress, initGame, newGame, stopGame, setSettings, getSettings, setHardcoreEnabled };
+export {
+	getDailyStatus,
+	exportProgress,
+	importProgress,
+	initGame,
+	newGame,
+	stopGame,
+	setSettings,
+	getSettings,
+	setHardcoreEnabled,
+};
