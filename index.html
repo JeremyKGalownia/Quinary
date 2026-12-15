@@ -47,6 +47,21 @@
 					location.replace(location.pathname + location.search);
 				else document.documentElement.dataset.page = page;
 			} else document.documentElement.dataset.page = '';
+			function isNonChromium() {
+				if (navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) {
+					const hasChromium = navigator.userAgentData.brands.some((item) => item.brand === 'Chromium');
+					return !hasChromium;
+				}
+				const isChromiumObject = Boolean(window.chrome);
+				const isChromiumUA = /Chrome|Chromium|Edg|OPR|Brave/i.test(navigator.userAgent);
+				const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+				if (isIOS) return true;
+
+				return !(isChromiumObject || isChromiumUA);
+			}
+
+			if (isNonChromium()) alert("This site is known to not work as well with non-chromium browsers.")
 		</script>
 	</head>
 	<body>
