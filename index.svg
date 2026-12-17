@@ -28,14 +28,13 @@
   } else {
     document.documentElement.dataset.page = "";
   }
-  function isNonChromium() {
-				if (navigator.userAgentData && Array.isArray(navigator.userAgentData.brands))
-					return !navigator.userAgentData.brands.some((item) => item.brand === 'Chromium');
-				if (/iPad|iPhone|iPod/.test(navigator.userAgent)) return true;
-				return !(!!window.chrome || /Chrome|Chromium|Edg|OPR|Brave/i.test(navigator.userAgent));
+  const warned = localStorage.getItem('warned');
+			if (!warned && /Firefox|FxiOS/i.test(navigator.userAgent)) {
+				alert(
+					'This site is known to not work as well with Firefox. It will still work, but aspects may be strange.',
+				);
+				localStorage.setItem('warned', true);
 			}
-
-			if (isNonChromium()) alert('This site is known to not work as well with non-chromium browsers. It will still work, but aspects may be strange.');
 })();]]></script>
   <foreignObject x="0" y="0" width="100%" height="100%">
     <body xmlns="http://www.w3.org/1999/xhtml">
