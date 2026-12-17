@@ -179,11 +179,12 @@ panel.addEventListener('close', () => {
 });
 monthLabel.addEventListener('click', () => {
 	datePicker.showPicker();
+	datePicker.focus();
 });
 
 datePicker.addEventListener('change', () => {
 	const vals = datePicker.value.split('-');
-	showMonth(vals[0], vals[1]-1);
+	showMonth(vals[0], vals[1] - 1);
 	render();
 });
 
