@@ -1,0 +1,107 @@
+#confirm-panel {
+    --danger: #b53c3c;
+    --on-danger: var(--on-tile);
+    width: min(calc(100vw - 32px), 340px);
+    max-width: none;
+    margin: auto;
+    padding: 22px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    color: var(--txt);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition: all 0.18s ease allow-discrete;
+    display: none;
+    isolation: isolate;
+
+    &[open] {
+        opacity: 1;
+        transform: none;
+        display: grid;
+        gap: 8px;
+    }
+
+    &::backdrop {
+        background: color-mix(in srgb, var(--bg) 40%, transparent);
+        backdrop-filter: blur(10px);
+        opacity: 0;
+        transition: all 0.32s ease allow-discrete;
+    }
+
+    &[open]::backdrop {
+        opacity: 1;
+    }
+
+    &[open].closing {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    &[open].closing::backdrop {
+        opacity: 0;
+    }
+
+    @starting-style {
+        &[open] {
+            opacity: 0;
+            transform: translateY(8px) scale(0.98);
+        }
+
+        &[open]::backdrop {
+            opacity: 0;
+        }
+    }
+
+    h2 {
+        font-size: 1.25rem;
+    }
+
+    p {
+        color: var(--txt-soft);
+        font-size: 0.9rem;
+        line-height: 1.35;
+    }
+
+    .confirm-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    button {
+        display: grid;
+        place-content: center;
+        min-height: 48px;
+        padding: 12px;
+        border-radius: 200px;
+        font-size: 1rem;
+        font-weight: 700;
+        transition: filter 0.32s ease, scale 0.32s ease;
+
+        &:hover {
+            filter: brightness(1.12);
+        }
+
+        &:active {
+            scale: 0.95;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--txt);
+            outline-offset: 3px;
+        }
+    }
+
+    #confirm-cancel {
+        background: var(--absent);
+        color: var(--on-absent);
+    }
+
+    #confirm-accept {
+        background: var(--danger);
+        color: var(--on-danger);
+    }
+}

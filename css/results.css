@@ -55,14 +55,6 @@
         margin-bottom: auto;
         position: relative;
 
-        #results-subtitle {
-            color: var(--txt-muted);
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
         #results-word {
             font-size: 2rem;
             line-height: 1.1;
