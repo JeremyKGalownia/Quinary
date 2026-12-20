@@ -60,6 +60,7 @@
 		<link rel="stylesheet" href="./css/options.css" />
 		<link rel="stylesheet" href="./css/settings.css" />
 		<link rel="stylesheet" href="./css/archive.css" />
+		<link rel="stylesheet" href="./css/confirm.css" />
 <header>
 			<a href="#/" data-link=""><img src="./favicon/favicon.svg" alt="Quinary logo" /></a>
 			<div class="namestuff"><span id="name">Quinary</span><span id="subname"></span></div>
@@ -172,6 +173,14 @@
 				<span><i class="lost"></i>Lost</span>
 				<span><i class="playing"></i>In progress</span>
 				<span><i class="not-attempted"></i>Unplayed</span>
+			</div>
+		</dialog>
+		<dialog id="confirm-panel" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+			<h2 id="confirm-title"></h2>
+			<p id="confirm-message"></p>
+			<div class="confirm-actions">
+				<button id="confirm-cancel" type="button" autofocus="">Cancel</button>
+				<button id="confirm-accept" type="button"></button>
 			</div>
 		</dialog>
 		<main>
@@ -360,7 +369,6 @@
 								/>
 							</svg>
 						</button>
-						<div id="results-subtitle"></div>
 						<h2 id="results-word"></h2>
 						<a id="results-dictionary" target="_blank" rel="noopener noreferrer">
 							<span>Dictionary</span>
