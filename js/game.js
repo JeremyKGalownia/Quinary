@@ -558,6 +558,13 @@ function progressKeys() {
 	}
 }
 
+function clearProgress() {
+	for (const key of progressKeys())
+		try {
+			localStorage.removeItem(key);
+		} catch {}
+}
+
 function exportProgress() {
 	const progress = {};
 	for (const key of progressKeys()) {
@@ -583,6 +590,7 @@ function importProgress(progress) {
 
 export {
 	getDailyStatus,
+	clearProgress,
 	exportProgress,
 	importProgress,
 	initGame,

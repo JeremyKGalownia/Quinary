@@ -1,6 +1,7 @@
-import { setSettings } from "./game.js";
+import { setSettings, clearProgress } from "./game.js";
 import { colorKeys, getMode, getScheme, getTheme, setMode, setThemeColor, resetColors, onSchemeChange } from "./theme.js";
 import { applyWorkerSetting, clearCaches } from "./offline.js";
+import { confirmAction } from "./confirm.js";
 
 const rootData = document.documentElement.dataset;
 const cacheWords = document.getElementById("cache-words");
@@ -17,11 +18,30 @@ const pickers = Object.fromEntries(colorKeys.map((key) => [key, document.getElem
 const cacheKeys = ["valid_solutions", "valid_guesses", "daily_words"];
 const historyKeys = ["game_stats"];
 
+const clearHistoryConfirm = {
+	title: "Clear game history?",
+	message:
+		"This permanently deletes your stats, streaks, and all progress. This cant be undone.",
+	confirmLabel: "Clear",
+};
+
+const turnOffHistoryConfirm = {
+	title: "Turn off game history?",
+	message:
+		"New games won't be saved , and all exisitng game data will be deleted.",
+	confirmLabel: "Turn off",
+};
+
 function removeKeys(keys) {
 	for (const key of keys)
 		try {
 			localStorage.removeItem(key);
 		} catch {}
+}
+
+function clearGameData() {
+	removeKeys(historyKeys);
+	clearProgress();
 }
 
 async function clearCachedSw() {
@@ -46,7 +66,7 @@ function refreshSettingsPage() {
 	syncPickers();
 }
 
-function setupClearButton(button, action, doneLabel = "Cleared") {
+function setupClearButton(button, action, doneLabel = "Cleared", confirmOptions = null) {
 	const label = button.textContent;
 	let timeoutId = null;
 
@@ -57,8 +77,9 @@ function setupClearButton(button, action, doneLabel = "Cleared") {
 		button.textContent = label;
 	}
 
-	button.addEventListener("click", () => {
+	button.addEventListener("click", async () => {
 		reset();
+		if (confirmOptions && !(await confirmAction(confirmOptions))) return;
 		action();
 		button.classList.add("done");
 		button.textContent = doneLabel;
@@ -74,9 +95,15 @@ cacheWords.addEventListener("change", () => {
 	if (!cacheWords.checked) removeKeys(cacheKeys);
 });
 
-storeHistory.addEventListener("change", () => {
-	rootData.storeHistory = String(storeHistory.checked);
-	setSettings({ storeHistory: storeHistory.checked });
+storeHistory.addEventListener("change", async () => {
+	const enabled = storeHistory.checked;
+	if (!enabled && !(await confirmAction(turnOffHistoryConfirm))) {
+		storeHistory.checked = true;
+		return;
+	}
+	rootData.storeHistory = String(enabled);
+	setSettings({ storeHistory: enabled });
+	if (!enabled) clearGameData();
 });
 
 storeOfflineCache.addEventListener("change", async () => {
@@ -102,7 +129,7 @@ for (const [key, picker] of Object.entries(pickers))
 onSchemeChange(refreshSettingsPage);
 
 setupClearButton(clearCache, () => removeKeys(cacheKeys));
-setupClearButton(clearHistory, () => removeKeys(historyKeys));
+setupClearButton(clearHistory, clearGameData, "Cleared", clearHistoryConfirm);
 setupClearButton(clearOfflineCache, () => clearCachedSw(), "Cleared. Reloading...");
 setupClearButton(
 	resetThemeButton,
