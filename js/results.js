@@ -1,7 +1,6 @@
 import { closeDialog } from './dialog.js';
 
 const resultsPanel = document.getElementById('results');
-const resultsSubtitle = document.getElementById('results-subtitle');
 const resultsWord = document.getElementById('results-word');
 const resultsDictionary = document.getElementById('results-dictionary');
 const resultsTotal = document.getElementById('result-total');
@@ -41,7 +40,6 @@ function formatPuzzleDate(date) {
 
 function displayResults(stats) {
 	streak.textContent = stats.streak;
-	resultsSubtitle.textContent = `${stats.gameMode} completed`;
 	resultsWord.textContent = stats.word.toUpperCase();
 	resultsDictionary.href = `https://www.merriam-webster.com/dictionary/${encodeURIComponent(stats.word.toLowerCase())}`;
 	resultsTotal.textContent = formatTime(stats.totalMs);
