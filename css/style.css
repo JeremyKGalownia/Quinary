@@ -36,8 +36,15 @@
     /* ty claude for the formulas for the colros */
     --gap: 5px;
 
-    &[data-ready="true"] body {
-        opacity: 1;
+    &[data-ready="true"] {
+        main {
+            opacity: 1;
+        }
+
+        #loading-container {
+            opacity: 0;
+            pointer-events: none;
+        }
     }
 
     &[data-speedrun="true"] {
@@ -117,8 +124,11 @@ body {
     display: flex;
     align-items: center;
     flex-direction: column;
-    opacity: 0;
     transition: opacity 0.32s ease;
+
+    @starting-style {
+        opacity: 0;
+    }
 }
 
 .correct {
@@ -144,4 +154,6 @@ main {
     justify-content: space-evenly;
     width: 100%;
     position: relative;
+    opacity: 0;
+    transition: opacity 0.32s ease;
 }
