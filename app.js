@@ -15,7 +15,6 @@ const defaultSettings = {
 	speedrun: false,
 	hardcore: false,
 	movePosition: true,
-	cacheWords: true,
 	storeHistory: true,
 	serviceWorker: true,
 };
@@ -176,6 +175,7 @@ document.addEventListener('click', (event) => {
 });
 
 window.addEventListener('hashchange', scheduleRoute);
+
 initGame();
 setSettings(settings);
 for (const [key, value] of Object.entries(settings)) rootData[key] = String(value);
