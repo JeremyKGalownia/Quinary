@@ -24,7 +24,6 @@ const settings = {
 	speedrun: false,
 	movePosition: true,
 	hardcore: false,
-	cacheWords: true,
 	storeHistory: true,
 	serviceWorker: true,
 };

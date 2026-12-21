@@ -4,9 +4,7 @@ import { applyWorkerSetting, clearCaches } from "./offline.js";
 import { confirmAction } from "./confirm.js";
 
 const rootData = document.documentElement.dataset;
-const cacheWords = document.getElementById("cache-words");
 const storeHistory = document.getElementById("store-history");
-const clearCache = document.getElementById("clear-cache");
 const clearHistory = document.getElementById("clear-history");
 const clearOfflineCache = document.getElementById("clear-offline-cache");
 const storeOfflineCache = document.getElementById("store-offline-cache");
@@ -45,6 +43,7 @@ function clearGameData() {
 }
 
 async function clearCachedSw() {
+	removeKeys(cacheKeys);
 	await clearCaches();
 	location.reload();
 }
@@ -55,7 +54,6 @@ function syncPickers(skip) {
 }
 
 function refreshSettingsPage() {
-	cacheWords.checked = rootData.cacheWords !== "false";
 	storeHistory.checked = rootData.storeHistory !== "false";
 	storeOfflineCache.checked = rootData.serviceWorker !== "false";
 
@@ -89,12 +87,6 @@ function setupClearButton(button, action, doneLabel = "Cleared", confirmOptions 
 	button.addEventListener("blur", reset);
 }
 
-cacheWords.addEventListener("change", () => {
-	rootData.cacheWords = String(cacheWords.checked);
-	setSettings({ cacheWords: cacheWords.checked });
-	if (!cacheWords.checked) removeKeys(cacheKeys);
-});
-
 storeHistory.addEventListener("change", async () => {
 	const enabled = storeHistory.checked;
 	if (!enabled && !(await confirmAction(turnOffHistoryConfirm))) {
@@ -110,6 +102,7 @@ storeOfflineCache.addEventListener("change", async () => {
 	const enabled = storeOfflineCache.checked;
 	rootData.serviceWorker = String(enabled);
 	setSettings({ serviceWorker: enabled });
+	if (!enabled) removeKeys(cacheKeys);
 	storeOfflineCache.disabled = true;
 	try {
 		if (await applyWorkerSetting(enabled)) location.reload();
@@ -128,7 +121,6 @@ for (const [key, picker] of Object.entries(pickers))
 
 onSchemeChange(refreshSettingsPage);
 
-setupClearButton(clearCache, () => removeKeys(cacheKeys));
 setupClearButton(clearHistory, clearGameData, "Cleared", clearHistoryConfirm);
 setupClearButton(clearOfflineCache, () => clearCachedSw(), "Cleared. Reloading...");
 setupClearButton(
