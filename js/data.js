@@ -108,14 +108,14 @@ updatedFor.setUTCDate(updatedFor.getUTCDate() - daysBack);
 const version = updatedFor.toISOString().slice(0, 10);
 const base = 'https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/';
 
-const [solutions, guesses, dailys] = await Promise.all([
+const [validSolutions, guesses, dailys] = await Promise.all([
 	getCached('valid_solutions', `${base}answer-pool.json`, version),
 	getCached('valid_guesses', `${base}valid-guesses.json`, version),
 	getCached('daily_words', `${base}daily_words.json`, undefined, 12 * 60 * 60 * 1000, true),
 ]).finally(handleReloads);
 
-if (!Array.isArray(solutions) || !Array.isArray(guesses)) setError('Failed to load word lists.');
+if (!Array.isArray(validSolutions) || !Array.isArray(guesses)) setError('Failed to load word lists.');
 
-export const validSolutions = solutions;
-export const validGuesses = new Set([...solutions, ...guesses]);
+export { validSolutions };
+export const validGuesses = new Set(guesses);
 export const dailyWords = dailys ?? {};
