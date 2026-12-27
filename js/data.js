@@ -111,7 +111,7 @@ const base = 'https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/
 const [validSolutions, guesses, dailys] = await Promise.all([
 	getCached('valid_solutions', `${base}answer-pool.json`, version),
 	getCached('valid_guesses', `${base}valid-guesses.json`, version),
-	getCached('daily_words', `${base}daily_words.json`, undefined, 12 * 60 * 60 * 1000, true),
+	getCached('daily-words', `${base}daily-words.json`, undefined, 12 * 60 * 60 * 1000, true),
 ]).finally(handleReloads);
 
 if (!Array.isArray(validSolutions) || !Array.isArray(guesses)) setError('Failed to load word lists.');
