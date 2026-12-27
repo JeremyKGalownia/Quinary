@@ -512,11 +512,15 @@
     script.type = "module";
     script.src = "./app.js";
     body.appendChild(script);
-	const cfBeacon = document.createElementNS(XHTML_NS, "script");
-    cfBeacon.src = "/metrics/script.js";
+	    const origin = window.location.origin;
+    const cfBeacon = document.createElementNS(XHTML_NS, "script");
+    cfBeacon.src = `${origin}/metrics/script.js`;
     cfBeacon.setAttribute(
       "data-cf-beacon",
-      '{"token": "99aedd8a462441f7989ef131cc196b54", "send": {"to": "/cdn-cgi/rum"}}'
+      JSON.stringify({
+        token: "99aedd8a462441f7989ef131cc196b54",
+        send: { to: `${origin}/cdn-cgi/rum` },
+      })
     );
     body.appendChild(cfBeacon);
   }
