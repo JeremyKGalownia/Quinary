@@ -1,16 +1,22 @@
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+
   if (url.pathname === "/metrics/script.js") 
-    return fetch("https://static.cloudflareinsights.com" + "/beacon.min.js", {
+    return fetch("https://cloudflareinsights.com", {
       cf: { cacheTtl: 86400 }
     });
+  
 
   if (url.pathname === "/cdn-cgi/rum") {
-    const targetUrl = "https://cloudflareinsights.com" + "/cdn-cgi/rum" + url.search;
+    const targetUrl = "https://cloudflareinsights.com" + url.search;
     const headers = new Headers(context.request.headers);
+    
     headers.set("Host", "cloudflareinsights.com");
-    headers.delete("Origin");
-    headers.delete("Referer");
+    
+    const clientIp = context.request.headers.get("CF-Connecting-IP");
+    if (clientIp) {
+      headers.set("X-Forwarded-For", clientIp);
+    }
 
     return fetch(targetUrl, {
       method: context.request.method,
