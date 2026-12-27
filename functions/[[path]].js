@@ -14,9 +14,7 @@ export async function onRequest(context) {
     headers.set("Host", "cloudflareinsights.com");
     
     const clientIp = context.request.headers.get("CF-Connecting-IP");
-    if (clientIp) {
-      headers.set("X-Forwarded-For", clientIp);
-    }
+    if (clientIp) headers.set("X-Forwarded-For", clientIp);
 
     return fetch(targetUrl, {
       method: context.request.method,
