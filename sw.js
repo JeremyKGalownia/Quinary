@@ -1,5 +1,3 @@
-// Reluctantly taken from Claude, as I have no knowledge of Service Workers and do not want to spend the time on them (yet)
-
 const CACHE = "website-cache-v2";
 
 self.addEventListener("install", (event) => {
