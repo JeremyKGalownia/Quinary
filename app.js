@@ -1,5 +1,6 @@
 import './js/theme.js';
 import { dailyWords } from './js/data.js';
+// import { dailyWords, ensureDailyWord } from './js/data.js';
 import { initGame, newGame, stopGame, setSettings } from './js/game.js';
 import { displayResults, closeResults } from './js/results.js';
 import { showStatistics } from './js/statistics.js';
@@ -83,6 +84,22 @@ async function handleRoute() {
 		let forcedDate = null;
 		rootData.mode = mode;
 		if (mode === 'daily' && requestedDate) {
+			// const validPastDate = isDateKey(requestedDate) && requestedDate <= new Date().toLocaleDateString('en-CA');
+			//if (validPastDate) 
+			//	try {
+			//		await ensureDailyWord(requestedDate);
+			//	} catch {}
+			// if (
+			//	validPastDate &&
+			//	typeof dailyWords[requestedDate] === 'string' &&
+			//	dailyWords[requestedDate]
+			// ) forcedDate = requestedDate;
+			// else {
+			//	params.delete('date');
+			//	const updatedQuery = params.toString();
+			//	history.replaceState(null, '', `${location.pathname}${location.search}#/${page}${updatedQuery ? `?${updatedQuery}` : ''}`,);
+			// }
+			
 			if (
 				isDateKey(requestedDate) &&
 				requestedDate <= new Date().toLocaleDateString('en-CA') &&
