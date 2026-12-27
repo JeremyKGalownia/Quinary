@@ -53,6 +53,14 @@ function collectAvailable() {
 		.filter(([key, word]) => isDateKey(key) && key <= todayKey && typeof word === 'string' && word)
 		.map(([key]) => key)
 		.sort();
+
+	// const keys = [];
+	// const cursor = new Date(`2026-12-27T00:00:00Z`);
+	// while (cursor.toISOString().slice(0, 10) <= todayKey) {
+	//	keys.push(cursor.toISOString().slice(0, 10));
+	//	cursor.setUTCDate(cursor.getUTCDate() + 1);
+	// }
+
 	available = new Set(keys);
 	firstIndex = keys.length ? keyIndex(keys[0]) : 0;
 	lastIndex = keys.length ? keyIndex(keys.at(-1)) : 0;
