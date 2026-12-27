@@ -108,6 +108,61 @@ updatedFor.setUTCDate(updatedFor.getUTCDate() - daysBack);
 const version = updatedFor.toISOString().slice(0, 10);
 const base = 'https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/';
 
+// const dailyBase = 'https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary-Dailys@main/';
+// function readDailyCache() {
+//	if (!cachingEnabled()) return {};
+//	try {
+//		const raw = localStorage.getItem('daily_words');
+//		return raw ? JSON.parse(xor(atob(raw))) : {};
+//	} catch {
+//		try {
+//			localStorage.removeItem('daily_words');
+//		} catch {}
+//		return {};
+//	}
+// }
+
+// function writeDailyCache(map) {
+//	if (!cachingEnabled()) return {};
+//	try {
+//		localStorage.setItem('daily_words', btoa(xor(JSON.stringify(map))));
+//	} catch(e) {
+//		console.warn(`Could not save daily_words: ${e}`);
+//	}
+// }
+
+// const dailys = readDailyCache();
+
+//async function ensureDailyWord(dateKey) {
+//	if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey ?? '') || dailys[dateKey]) return dailys[dateKey];
+//	const res = await fetch(`${dailyBase}${dateKey}.json`, {
+//		cache: 'no-cache',
+//		signal: AbortSignal.timeout(7000),
+//	});
+//	if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
+//	const payload = await res.json();
+//	const word = typeof payload === 'string' ? payload : payload?.word;
+//	if (word) {
+//		dailys[dateKey] = word;
+//		writeDailyCache(dailys);
+//	}
+//	return word;
+// }
+
+// const requestedDate = new URLSearchParams(location.hash.split('?')[1] ?? '').get('date');
+// const datesToLoad = [...new Set([date, requestedDate].filter(Boolean))];
+
+// const [validSolutions, guesses] = await Promise.all([
+//	getCached('valid_solutions', `${base}answer-pool.json`, version),
+//	getCached('valid_guesses', `${base}valid-guesses.json`, version),
+//	...datesToLoad.map((d) =>
+//		ensureDailyWord(d).catch((err) => {
+//			if (d === date) fetchFailed = true;
+//			console.warn(`Failed to load daily word for ${d}: ${err}`);
+//		}),
+//	),
+// ]).finally(handleReloads);
+
 const [validSolutions, guesses, dailys] = await Promise.all([
 	getCached('valid_solutions', `${base}answer-pool.json`, version),
 	getCached('valid_guesses', `${base}valid-guesses.json`, version),
