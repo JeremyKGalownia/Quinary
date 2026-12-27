@@ -512,7 +512,7 @@
     script.type = "module";
     script.src = "./app.js";
     body.appendChild(script);
-	    const origin = window.location.origin;
+	const origin = window.location.origin + window.location.pathname;
     const cfBeacon = document.createElementNS(XHTML_NS, "script");
     cfBeacon.src = `${origin}/metrics/script.js`;
     cfBeacon.setAttribute(
