@@ -485,7 +485,7 @@
 		</main>
     </body>
   </foreignObject>
-  <script><![CDATA[(function () {
+  <script type="module" ><![CDATA[(function () {
   const XHTML_NS = "http://www.w3.org/1999/xhtml";
   const body = document.getElementsByTagNameNS(XHTML_NS, "body")[0];
 
@@ -507,7 +507,7 @@
     },
   });
 
-  function loadApp() {
+  async function loadApp() {
 	let appUrl = "./app.js";
 
 	if (location.hostname === "cdn.jsdelivr.net") {
@@ -541,7 +541,7 @@
 	body.appendChild(cfBeacon);
 }
 
-  if (document.readyState === "complete") loadApp();
+  if (document.readyState === "complete") await loadApp();
   else window.addEventListener("load", loadApp, { once: true });
 })();]]></script>
 </svg>
