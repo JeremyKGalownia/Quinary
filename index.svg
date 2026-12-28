@@ -508,10 +508,22 @@
   });
 
   function loadApp() {
-  	const script = document.createElementNS(XHTML_NS, "script");
-  	script.type = "module";
-  	script.src = "./app.js";
- 	body.appendChild(script);
+	let appUrl = "./app.js";
+
+	if (location.hostname === "cdn.jsdelivr.net") {
+		try {
+			const res = await fetch("https://quinary.pages.dev/version.json", { cache: "no-store" });
+			const { sha } = await res.json();
+			appUrl = `https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@${sha}/app.js`;
+		} catch {
+			appUrl = "https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@main/app.js";
+		}
+	}
+
+	const script = document.createElementNS(XHTML_NS, "script");
+	script.type = "module";
+	script.src = appUrl;
+	body.appendChild(script);
 
   	const origin = location.hostname === "quinary.pages.dev" 
 		? "" 
