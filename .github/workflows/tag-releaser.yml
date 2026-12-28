@@ -1,4 +1,4 @@
-name: Tag Release for jsDelivr
+name: Update Version & Tag
 
 on:
   push:
@@ -6,20 +6,29 @@ on:
     paths-ignore:
       - ".github/**"
       - "**.md"
+      - "version.json"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  tag:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Replace old version tag with new one
+      - name: Update version.json
+        run: |
+          printf '{"sha":"%s"}\n' "$GITHUB_SHA" > version.json
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add version.json
+          git diff --cached --quiet || (git commit -m "chore: update version.json to ${GITHUB_SHA:0:7}" && git push)
+
+      - name: Update v# tag and warm jsDelivr
         run: |
           git fetch --tags
           for old_tag in $(git tag -l "v[0-9]*"); do
@@ -30,4 +39,4 @@ jobs:
           TAG="v${{ github.run_number }}"
           git tag "$TAG"
           git push origin "$TAG"
-
+          curl -fsS "https://jsdelivr.net{TAG}/app.js" > /dev/null || true
