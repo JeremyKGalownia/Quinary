@@ -1,4 +1,4 @@
-# TY Gemimi
+# TY claude
 
 name: Update Version & Tag
 
@@ -15,45 +15,56 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Tag release, update JSONs, and purge @main/index.svg
+      - name: Release, pre-warm and purge
+        shell: bash
         run: |
-          TAG="v${{ github.run_number }}"
+          set -euo pipefail
+          REPO="Quinary-Wordle/Quinary"
+          TAG="v1.0.${GITHUB_RUN_NUMBER}"
 
-          # 1. Create and push the new tag first
-          git tag "$TAG"
-          git push origin "$TAG"
-
-          # 2. Pre-warm the new tag on jsDelivr
-          curl -fsS "https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@${TAG}/index.svg" > /dev/null || true
-          curl -fsS "https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@${TAG}/app.js" > /dev/null || true
-
-          # 3. Write version.json
-          printf '{"sha":"%s","tag":"%s"}\n' "$GITHUB_SHA" "$TAG" > version.json
-
-          # 4. Purge @main/index.svg and record if unthrottled
-          PURGE_RES=$(curl -fsS "https://purge.jsdelivr.net/gh/Quinary-Wordle/Quinary@main/index.svg" || echo '{}')
-          echo "$PURGE_RES"
-
-          STATUS=$(echo "$PURGE_RES" | jq -r '.status // empty')
-          THROTTLED=$(echo "$PURGE_RES" | jq -r '.paths["/gh/Quinary-Wordle/Quinary@main/index.svg"].throttled // true')
-          PURGED_AT=$(echo "$PURGE_RES" | jq -r '.timestamp // empty')
-
-          if [ "$STATUS" = "finished" ] && [ "$THROTTLED" = "false" ]; then
-            jq -n \
-              --arg sha "$GITHUB_SHA" \
-              --arg tag "$TAG" \
-              --arg timestamp "$PURGED_AT" \
-              '{sha: $sha, tag: $tag, timestamp: $timestamp}' > last-purge.json
-          fi
-
-          # 5. Commit and push both JSON files together
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add version.json last-purge.json
-          git diff --cached --quiet || (git commit -m "chore: release ${TAG} (${GITHUB_SHA:0:7})" && git push)
+
+          # 1. Commit version.json before tagging, so the tag contains its own version
+          printf '{"sha":"%s","tag":"%s"}\n' "$GITHUB_SHA" "$TAG" > version.json
+          git add version.json
+          git commit -m "chore: release ${TAG} (${GITHUB_SHA:0:7})"
+          git tag "$TAG"
+
+          # 2. Push both or neither (no orphan tag if main has moved)
+          git push --atomic origin HEAD:main "$TAG"
+
+          # 3. Pre-warm the new tag
+          for file in index.svg app.js; do
+            curl -fsS --retry 3 --retry-all-errors -o /dev/null \
+              "https://cdn.jsdelivr.net/gh/${REPO}@${TAG}/${file}" \
+              || echo "::warning::Could not pre-warm ${file}"
+          done
+
+          # 4. Purge only after main is updated
+          KEY="/gh/${REPO}@main/index.svg"
+          RES=$(curl -fsS "https://purge.jsdelivr.net${KEY}" || echo '{}')
+          echo "$RES"
+
+          if jq -e --arg key "$KEY" \
+               '.status == "finished" and .paths[$key].throttled == false' \
+               <<<"$RES" >/dev/null; then
+            jq --arg sha "$GITHUB_SHA" --arg tag "$TAG" \
+              '{sha: $sha, tag: $tag, timestamp: .timestamp}' \
+              <<<"$RES" > last-purge.json
+            git add last-purge.json
+            git commit -m "chore: record purge for ${TAG}"
+            git push origin HEAD:main || echo "::warning::main moved, purge not recorded"
+          else
+            echo "::warning::index.svg on @main was not purged"
+          fi
