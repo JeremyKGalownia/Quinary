@@ -1,13 +1,13 @@
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
-  if (url.pathname === "/metrics/script.js") 
+  if (url.pathname.endsWith("/metrics/script.js")) 
     return fetch("https://static.cloudflareinsights.com/beacon.min.js", {
       cf: { cacheTtl: 86400 }
     });
   
 
-  if (url.pathname === "/cdn-cgi/rum") {
+  if (url.pathname.endsWith("/cdn-cgi/rum")) {
     const targetUrl = "https://cloudflareinsights.com/cdn-cgi/rum" + url.search;
     const headers = new Headers(context.request.headers);
     
