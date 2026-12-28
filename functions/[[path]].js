@@ -2,7 +2,7 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
 
   if (url.pathname === "/metrics/script.js") 
-    return fetch("https://cloudflareinsights.com/beacon.min.js", {
+    return fetch("https://static.cloudflareinsights.com/beacon.min.js", {
       cf: { cacheTtl: 86400 }
     });
   
