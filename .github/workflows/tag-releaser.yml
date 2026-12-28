@@ -7,6 +7,7 @@ on:
       - ".github/**"
       - "**.md"
       - "version.json"
+      - "last-purge.json"
   workflow_dispatch:
 
 permissions:
@@ -18,17 +19,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Update version.json
-        run: |
-          printf '{"sha":"%s"}\n' "$GITHUB_SHA" > version.json
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add version.json
-          git diff --cached --quiet || (git commit -m "chore: update version.json to ${GITHUB_SHA:0:7}" && git push)
-
-      - name: Push new v# tag and warm jsDelivr
+      - name: Tag release, update JSONs, and purge @main/index.svg
         run: |
           TAG="v${{ github.run_number }}"
+
+          # 1. Create and push the new tag first
           git tag "$TAG"
           git push origin "$TAG"
+
+          # 2. Pre-warm the new tag on jsDelivr
+          curl -fsS "https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@${TAG}/index.svg" > /dev/null || true
           curl -fsS "https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@${TAG}/app.js" > /dev/null || true
+
+          # 3. Write version.json
+          printf '{"sha":"%s","tag":"%s"}\n' "$GITHUB_SHA" "$TAG" > version.json
+
+          # 4. Purge @main/index.svg and record if unthrottled
+          PURGE_RES=$(curl -fsS "https://purge.jsdelivr.net/gh/Quinary-Wordle/Quinary@main/index.svg" || echo '{}')
+          echo "$PURGE_RES"
+
+          STATUS=$(echo "$PURGE_RES" | jq -r '.status // empty')
+          THROTTLED=$(echo "$PURGE_RES" | jq -r '.paths["/gh/Quinary-Wordle/Quinary@main/index.svg"].throttled // true')
+          PURGED_AT=$(echo "$PURGE_RES" | jq -r '.timestamp // empty')
+
+          if [ "$STATUS" = "finished" ] && [ "$THROTTLED" = "false" ]; then
+            jq -n \
+              --arg sha "$GITHUB_SHA" \
+              --arg tag "$TAG" \
+              --arg timestamp "$PURGED_AT" \
+              '{sha: $sha, tag: $tag, timestamp: $timestamp}' > last-purge.json
+          fi
+
+          # 5. Commit and push both JSON files together
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add version.json last-purge.json
+          git diff --cached --quiet || (git commit -m "chore: release ${TAG} (${GITHUB_SHA:0:7})" && git push)
