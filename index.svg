@@ -514,9 +514,12 @@ async function getLatestRef() {
     );
     if (res.ok) {
       const data = await res.json();
+	  console.log("Fetched latest version data:", data);
       if (data.versions?.[0]?.version) return data.versions[0].version;
     }
-  } catch {}
+  } catch {
+	console.error("Failed to fetch latest version from jsDelivr.");
+  }
 
   return "main";
 }
