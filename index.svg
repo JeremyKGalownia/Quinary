@@ -522,6 +522,7 @@ async function getLatestRef() {
     );
     if (res.ok) {
       const data = await res.json();
+	  //forcing a commit afians
       if (data.versions?.[0]?.version) return data.versions[0].version;
     }
   } catch {}
