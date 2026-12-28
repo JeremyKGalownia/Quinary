@@ -516,6 +516,7 @@
         const data = await res.json();
         if (data.versions?.[0]?.version) {
 			const ref = data.versions.at(-1).version;
+			//force yudoate
          	localStorage.setItem("quinary_latest_ref", ref);
           	return ref;
         };
