@@ -495,41 +495,43 @@
   }
 
   async function getLatestRef() {
-    try {
-      const res = await fetch(
-        "https://quinary.pages.dev/version.json",
-        { cache: "no-store" }
-      );
-      if (res.ok) {
-	  const ref = (await res.json()).sha;
-	  localStorage.setItem("quinary_latest_ref", ref);
-	  return ref;
-	  };
-    } catch {}
-
-    try {
-      const res = await fetch(
-        "https://data.jsdelivr.com/v1/packages/gh/Quinary-Wordle/Quinary",
-        { cache: "no-store" }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        if (data.versions?.[0]?.version) {
-			const ref = data.versions.at(-1).version;
-			//force yudoate
-         	localStorage.setItem("quinary_latest_ref", ref);
-          	return ref;
-        };
+  try {
+    const res = await fetch(
+      "https://quinary.pages.dev/version.json",
+      { cache: "no-store", signal: AbortSignal.timeout(2500) }
+    );
+    if (res.ok) {
+      const ref = (await res.json()).sha;
+      if (ref) {
+        try { localStorage.setItem("quinary_latest_ref", ref); } catch {}
+        return ref;
       }
-    } catch {}
+    }
+  } catch {}
 
-	try {
-		const ref = localStorage.getItem("quinary_latest_ref");
-		if (ref) return ref;
-	} catch {}
+  try {
+    const res = await fetch(
+      "https://data.jsdelivr.com/v1/packages/gh/Quinary-Wordle/Quinary",
+      { cache: "no-store", signal: AbortSignal.timeout(3500) }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const ref = data.versions?.at(-1)?.version;
+      if (ref) {
+        try { localStorage.setItem("quinary_latest_ref", ref); } catch {}
+        return ref;
+      }
+    }
+  } catch {}
 
-    return "main";
-  }
+  try {
+    const ref = localStorage.getItem("quinary_latest_ref");
+    if (ref) return ref;
+  } catch {}
+
+  return "main";
+}
+
 
   if (location.hostname === "cdn.jsdelivr.net") {
     const ref = await getLatestRef();
