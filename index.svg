@@ -509,7 +509,7 @@
 
     try {
       const res = await fetch(
-        "https://cdn.jsdelivr.com/v1/packages/gh/Quinary-Wordle/Quinary",
+        "https://data.jsdelivr.com/v1/packages/gh/Quinary-Wordle/Quinary",
         { cache: "no-store" }
       );
       if (res.ok) {
