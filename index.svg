@@ -1,34 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" style="position:fixed;inset:0;width:100vw;height:100dvh;display:block;overflow:hidden;background:var(--bg,#000)">
   <title>Quinary - Infinite Wordle</title>
-  <script><![CDATA[(function () {
-  let stored;
-  try {
-    stored = JSON.parse(localStorage.getItem("quinary_theme"))?.mode;
-  } catch {}
-  document.documentElement.dataset.theme = ["light", "dark"].includes(stored)
-    ? stored
-    : matchMedia("(prefers-color-scheme: light)").matches
-      ? "light"
-      : "dark";
-
-  const [page, query = ""] = location.hash.slice(2).split("?");
-  const params = new URLSearchParams(query);
-  const mode = params.get("mode");
-
-  if (page) {
-    if (
-      !["play", "settings", "statistics"].includes(page) ||
-      (page === "play" && !["daily", "infinite"].includes(mode))
-    ) {
-      location.replace(location.pathname + location.search);
-      return;
-    }
-    document.documentElement.dataset.page = page;
-  } else {
-    document.documentElement.dataset.page = "";
-  }
-})();]]></script>
   <foreignObject x="0" y="0" width="100%" height="100%">
     <body xmlns="http://www.w3.org/1999/xhtml">
 <meta charset="UTF-8" />
@@ -485,6 +457,34 @@
 		</main>
     </body>
   </foreignObject>
+<script><![CDATA[(function () {
+  let stored;
+  try {
+    stored = JSON.parse(localStorage.getItem("quinary_theme"))?.mode;
+  } catch {}
+  document.documentElement.dataset.theme = ["light", "dark"].includes(stored)
+    ? stored
+    : matchMedia("(prefers-color-scheme: light)").matches
+      ? "light"
+      : "dark";
+
+  const [page, query = ""] = location.hash.slice(2).split("?");
+  const params = new URLSearchParams(query);
+  const mode = params.get("mode");
+
+  if (page) {
+    if (
+      !["play", "settings", "statistics"].includes(page) ||
+      (page === "play" && !["daily", "infinite"].includes(mode))
+    ) {
+      location.replace(location.pathname + location.search);
+      return;
+    }
+    document.documentElement.dataset.page = page;
+  } else {
+    document.documentElement.dataset.page = "";
+  }
+})();]]></script>
   <script><![CDATA[(async function () {
   const XHTML_NS = "http://www.w3.org/1999/xhtml";
   const body = document.getElementsByTagNameNS(XHTML_NS, "body")[0];
