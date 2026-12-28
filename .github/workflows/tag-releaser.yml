@@ -17,8 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Update version.json
         run: |
@@ -28,15 +26,9 @@ jobs:
           git add version.json
           git diff --cached --quiet || (git commit -m "chore: update version.json to ${GITHUB_SHA:0:7}" && git push)
 
-      - name: Update v# tag and warm jsDelivr
+      - name: Push new v# tag and warm jsDelivr
         run: |
-          git fetch --tags
-          for old_tag in $(git tag -l "v[0-9]*"); do
-            git push origin --delete "$old_tag" || true
-            git tag -d "$old_tag" || true
-          done
-
           TAG="v${{ github.run_number }}"
           git tag "$TAG"
           git push origin "$TAG"
-          curl -fsS "https://jsdelivr.net{TAG}/app.js" > /dev/null || true
+          curl -fsS "https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@${TAG}/app.js" > /dev/null || true
