@@ -490,7 +490,7 @@
   const body = document.getElementsByTagNameNS(XHTML_NS, "body")[0];
 
   if (!body) {
-    console.error("Quinary could not initialize: XHTML body is missing.");
+    console.error("Quinary could not initialize: XHTML body is missing..");
     return;
   }
 
