@@ -498,7 +498,7 @@
   async function getLatestRef() {
   try {
     const res = await fetch(
-      "https://quinary.pages.dev/version.json",
+      "https://quinary.pages.dev/purge-data/version.json",
       { cache: "no-store", signal: AbortSignal.timeout(2500) }
     );
     if (res.ok) {
