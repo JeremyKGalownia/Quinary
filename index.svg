@@ -509,21 +509,26 @@
 async function getLatestRef() {
   try {
     const res = await fetch(
-      "https://data.jsdelivr.com/v1/packages/gh/Quinary-Wordle/Quinary",
+      "https://quinary.pages.dev/version.json",
+      { cache: "no-store" }
+    );
+    if (res.ok) return (await res.json()).sha;
+  } catch {}
+
+  try {
+    const res = await fetch(
+      "https://jsdelivr.com/v1/packages/gh/Quinary-Wordle/Quinary",
       { cache: "no-store" }
     );
     if (res.ok) {
       const data = await res.json();
-	  console.log("Fetched latest version data:", data);
-	  // forcinga commit here
       if (data.versions?.[0]?.version) return data.versions[0].version;
     }
-  } catch {
-	console.error("Failed to fetch latest version from jsDelivr.");
-  }
+  } catch {}
 
   return "main";
 }
+
 
 
 async function loadApp() {
