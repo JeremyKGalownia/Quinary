@@ -59,6 +59,15 @@ https://github.com/user-attachments/assets/82c46aa1-be6f-42ce-b21e-c52f62813afc
 * **Clean UI:** A minimalist UI with satisfying transitions
 * **Cross-platform:** Built to work seamlessly on both mobile and desktops
 
+## How I made this
+
+I designed and built the core architecture of this app from scratch (painfuly), including game logic, UI, data structure, modules, and page routing.
+While I did write all of the main code, I used AI selectively for the things outside my current skillset:
+* Custom theme generation: Deriving complimeetary color formulas from base color in CSS.
+* Export encoding: Implementing the encoding logic for the export structure I designed.
+* CI/CD: Setting up the initial GitHub Actions workflows for version tags/releases for the SVG.
+The core game logic and application structure was written and designed exclusively by me.
+
 ## Contributing
 
 Bug reports, feature ideas, and pull requests are welcome. Feel free to open an [issue](https://github.com/Quinary-Wordle/Quinary/issues) if you spot a bug or want to suggest an improvement. I might be a little slow on updates, but I will get to them eventually.
