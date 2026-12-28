@@ -506,40 +506,57 @@
       value: (tagName, options) => document.createElementNS(XHTML_NS, tagName, options),
     },
   });
+async function getLatestRef() {
+  try {
+    const res = await fetch(
+      "https://data.jsdelivr.com/v1/packages/gh/Quinary-Wordle/Quinary",
+      { cache: "no-store" }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      if (data.versions?.[0]?.version) return data.versions[0].version;
+    }
+  } catch {}
 
-  async function loadApp() {
-	let appUrl = "./app.js";
-
-	if (location.hostname === "cdn.jsdelivr.net") {
-		try {
-			const res = await fetch("https://quinary.pages.dev/version.json", { cache: "no-store" });
-			const { sha } = await res.json();
-			appUrl = `https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@${sha}/app.js`;
-		} catch {
-			appUrl = "https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@main/app.js";
-		}
-	}
-
-	const script = document.createElementNS(XHTML_NS, "script");
-	script.type = "module";
-	script.src = appUrl;
-	body.appendChild(script);
-
-  	const origin = location.hostname === "quinary.pages.dev" 
-		? "" 
-		: "https://quinary.pages.dev";
-
-	const cfBeacon = document.createElementNS(XHTML_NS, "script");
-	cfBeacon.src = `${origin}/metrics/script.js`;
-	cfBeacon.setAttribute(
-		"data-cf-beacon",
-		JSON.stringify({
-		token: "99aedd8a462441f7989ef131cc196b54",
-		send: { to: `${origin}/cdn-cgi/rum` },
-		})
-	);
-	body.appendChild(cfBeacon);
+  return "main";
 }
+
+
+async function loadApp() {
+  let appUrl = "./app.js";
+
+  if (location.hostname === "cdn.jsdelivr.net") {
+    const ref = await getLatestRef();
+    appUrl = `https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary@${ref}/app.js`;
+  }
+
+  await import(appUrl);
+
+  const origin = location.hostname === "quinary.pages.dev"
+    ? ""
+    : "https://quinary.pages.dev";
+
+  const cfBeacon = document.createElementNS(XHTML_NS, "script");
+  cfBeacon.src = `${origin}/metrics/script.js`;
+  cfBeacon.setAttribute(
+    "data-cf-beacon",
+    JSON.stringify({
+      token: "99aedd8a462441f7989ef131cc196b54",
+      send: { to: `${origin}/cdn-cgi/rum` },
+    })
+  );
+  cfBeacon.onerror = () => {
+    const fallback = document.createElementNS(XHTML_NS, "script");
+    fallback.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    fallback.setAttribute(
+      "data-cf-beacon",
+      JSON.stringify({ token: "99aedd8a462441f7989ef131cc196b54" })
+    );
+    body.appendChild(fallback);
+  };
+  body.appendChild(cfBeacon);
+}
+
 
   if (document.readyState === "complete") await loadApp();
   else window.addEventListener("load", loadApp, { once: true });
