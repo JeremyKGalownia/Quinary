@@ -515,7 +515,7 @@
       if (res.ok) {
         const data = await res.json();
         if (data.versions?.[0]?.version) {
-			const ref = data.versions[0].version;
+			const ref = data.versions.at(-1).version;
          	localStorage.setItem("quinary_latest_ref", ref);
           	return ref;
         };
