@@ -512,14 +512,13 @@
     script.type = "module";
     script.src = "./app.js";
     body.appendChild(script);
-	const origin = new URL('.', window.location.href).href.slice(0, -1);
     const cfBeacon = document.createElementNS(XHTML_NS, "script");
-    cfBeacon.src = `${origin}/metrics/script.js`;
+    cfBeacon.src = './metrics/script.js';
     cfBeacon.setAttribute(
       "data-cf-beacon",
       JSON.stringify({
         token: "99aedd8a462441f7989ef131cc196b54",
-        send: { to: `${origin}/cdn-cgi/rum` },
+        send: { to: '/cdn-cgi/rum' },
       })
     );
     body.appendChild(cfBeacon);
