@@ -508,21 +508,26 @@
   });
 
   function loadApp() {
-    const script = document.createElementNS(XHTML_NS, "script");
-    script.type = "module";
-    script.src = "./app.js";
-    body.appendChild(script);
-    const cfBeacon = document.createElementNS(XHTML_NS, "script");
-    cfBeacon.src = './metrics/script.js';
-    cfBeacon.setAttribute(
-      "data-cf-beacon",
-      JSON.stringify({
-        token: "99aedd8a462441f7989ef131cc196b54",
-        send: { to: '/cdn-cgi/rum' },
-      })
-    );
-    body.appendChild(cfBeacon);
-  }
+  	const script = document.createElementNS(XHTML_NS, "script");
+  	script.type = "module";
+  	script.src = "./app.js";
+ 	body.appendChild(script);
+
+  	const origin = location.hostname === "quinary.pages.dev" 
+		? "" 
+		: "https://quinary.pages.dev";
+
+	const cfBeacon = document.createElementNS(XHTML_NS, "script");
+	cfBeacon.src = `${origin}/metrics/script.js`;
+	cfBeacon.setAttribute(
+		"data-cf-beacon",
+		JSON.stringify({
+		token: "99aedd8a462441f7989ef131cc196b54",
+		send: { to: `${origin}/cdn-cgi/rum` },
+		})
+	);
+	body.appendChild(cfBeacon);
+}
 
   if (document.readyState === "complete") loadApp();
   else window.addEventListener("load", loadApp, { once: true });
