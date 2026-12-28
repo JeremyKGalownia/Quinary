@@ -1,0 +1,24 @@
+name: Tag Release for jsDelivr
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - ".github/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create and push version tag
+        run: |
+          TAG="v0.0.${{ github.run_number }}"
+          git tag "$TAG"
+          git push origin "$TAG"
