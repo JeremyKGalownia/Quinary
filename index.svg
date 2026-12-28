@@ -515,6 +515,7 @@ async function getLatestRef() {
     if (res.ok) {
       const data = await res.json();
 	  console.log("Fetched latest version data:", data);
+	  // forcinga commit here
       if (data.versions?.[0]?.version) return data.versions[0].version;
     }
   } catch {
