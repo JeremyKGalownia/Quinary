@@ -2,7 +2,7 @@ export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
   
-  if (url.hostname !== 'quinary.pages.dev') return
+  if (url.hostname !== 'quinary.pages.dev') return context.next()
 
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
