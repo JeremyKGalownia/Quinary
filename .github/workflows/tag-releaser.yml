@@ -16,9 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Create and push version tag
+      - name: Replace old version tag with new one
         run: |
-          TAG="v0.0.${{ github.run_number }}"
+          git fetch --tags
+          for old_tag in $(git tag -l "v[0-9]*"); do
+            git push origin --delete "$old_tag" || true
+            git tag -d "$old_tag" || true
+          done
+
+          TAG="v${{ github.run_number }}"
           git tag "$TAG"
           git push origin "$TAG"
+
