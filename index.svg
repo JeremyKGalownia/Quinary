@@ -500,7 +500,11 @@
         "https://quinary.pages.dev/version.json",
         { cache: "no-store" }
       );
-      if (res.ok) return (await res.json()).sha;
+      if (res.ok) {
+	  const ref = (await res.json()).sha;
+	  localStorage.setItem("quinary_latest_ref", ref);
+	  return ref;
+	  };
     } catch {}
 
     try {
@@ -510,9 +514,18 @@
       );
       if (res.ok) {
         const data = await res.json();
-        if (data.versions?.[0]?.version) return data.versions[0].version;
+        if (data.versions?.[0]?.version) {
+			const ref = data.versions[0].version;
+         	localStorage.setItem("quinary_latest_ref", ref);
+          	return ref;
+        };
       }
     } catch {}
+
+	try {
+		const ref = localStorage.getItem("quinary_latest_ref");
+		if (ref) return ref;
+	} catch {}
 
     return "main";
   }
