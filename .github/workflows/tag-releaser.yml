@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           REPO="Quinary-Wordle/Quinary"
-          TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          TAG="v${GITHUB_RUN_NUMBER}"
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -44,11 +44,13 @@ jobs:
           # 2. Push both or neither (no orphan tag if main has moved)
           git push --atomic origin HEAD:main "$TAG"
 
-          # 3. Pre-warm the new tag
-          for file in index.svg app.js; do
-            curl -fsS --retry 3 --retry-all-errors -o /dev/null \
-              "https://cdn.jsdelivr.net/gh/${REPO}@${TAG}/${file}" \
-              || echo "::warning::Could not pre-warm ${file}"
+          # 3. Pre-warm both URLs index.svg can redirect to: the commit, and the tag as fallback
+          for ref in "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"; do
+            for file in index.svg app.js; do
+              curl -fsS --retry 3 --retry-all-errors -o /dev/null \
+                "https://cdn.jsdelivr.net/gh/${REPO}@${ref}/${file}" \
+                || echo "::warning::Could not pre-warm ${ref}/${file}"
+            done
           done
 
           # 4. Purge only after main is updated
