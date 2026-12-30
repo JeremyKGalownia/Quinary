@@ -1,5 +1,5 @@
 const LISTS = {
-	daily: { file: 'daily-word.json', isDaily: true },
+	daily: { file: 'daily-words.json', isDaily: true },
 	answers: { file: 'answer-pool.json', ttl: 604800 },
 	guesses: { file: 'valid-guesses.json', ttl: 604800 },
 };
