@@ -5,7 +5,7 @@ const LISTS = {
 };
 
 export async function onRequestGet(context) {
-	console.log('fetching')
+	console.log('fetching') // forcing depoloty
 	const url = new URL(context.request.url);
 	const type = url.searchParams.get('type');
 	const config = LISTS[type];
