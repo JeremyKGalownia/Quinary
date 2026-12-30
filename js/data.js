@@ -30,10 +30,7 @@ async function getCached(key, url, version, maxAge = Infinity, obfuscate = false
 	if (validVersion && cached?.data && fresh) return cached.data;
 
 	try {
-		const res = await fetch(url, {
-			cache: 'no-cache',
-			signal: AbortSignal.timeout(timeoutMs),
-		});
+		const res = await fetch(url, { cache: 'default', signal: AbortSignal.timeout(timeoutMs) });
 
 		if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
 		const data = await res.json();
@@ -90,11 +87,7 @@ function handleReloads() {
 const now = new Date();
 const date = now.toLocaleDateString('en-CA');
 const { weekday, hour } = Object.fromEntries(
-	new Intl.DateTimeFormat('en-US', {
-		weekday: 'short',
-		hour: '2-digit',
-		hourCycle: 'h23',
-	})
+	new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: '2-digit', hourCycle: 'h23' })
 		.formatToParts(now)
 		.map(({ type, value }) => [type, value]),
 );
@@ -106,7 +99,8 @@ const updatedFor = new Date(`${date}T00:00:00Z`);
 updatedFor.setUTCDate(updatedFor.getUTCDate() - daysBack);
 
 const version = updatedFor.toISOString().slice(0, 10);
-const base = 'https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/';
+const mNight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+const ttlSecs = Math.max(1, Math.floor((mNight - now) / 1000));
 
 // const dailyBase = 'https://cdn.jsdelivr.net/gh/Quinary-Wordle/Quinary-Dailys@main/';
 // function readDailyCache() {
@@ -164,9 +158,9 @@ const base = 'https://cdn.jsdelivr.net/gh/JeremyKGalownia/Wordle-Word-List@main/
 // ]).finally(handleReloads);
 
 const [validSolutions, guesses, dailys] = await Promise.all([
-	getCached('valid_solutions', `${base}answer-pool.json`, version),
-	getCached('valid_guesses', `${base}valid-guesses.json`, version),
-	getCached('daily_words', `${base}daily-words.json`, undefined, 12 * 60 * 60 * 1000, true),
+	getCached('valid_solutions', '/api/words?type=answers', version),
+	getCached('valid_guesses', '/api/words?type=guesses', version),
+	getCached('daily_words', `/api/words?type=daily&ttl=${ttlSecs}`, date, ttlSecs * 1000, true),
 ]).finally(handleReloads);
 
 if (!Array.isArray(validSolutions) || !Array.isArray(guesses)) setError('Failed to load word lists.');
