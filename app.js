@@ -22,6 +22,7 @@ const defaultSettings = {
 const label = document.getElementById('subname');
 let routeQueue = Promise.resolve();
 const settings = resolveSettings();
+let seed = '';
 
 function isDateKey(value) {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')) return false;
@@ -81,11 +82,12 @@ async function handleRoute() {
 	if (page !== 'play') rootData.mode = '';
 	if (page === 'play') {
 		const requestedDate = params.get('date');
+		seed = String(params.get('seed') ?? crypto.randomUUID());
 		let forcedDate = null;
 		rootData.mode = mode;
 		if (mode === 'daily' && requestedDate) {
 			// const validPastDate = isDateKey(requestedDate) && requestedDate <= new Date().toLocaleDateString('en-CA');
-			//if (validPastDate) 
+			//if (validPastDate)
 			//	try {
 			//		await ensureDailyWord(requestedDate);
 			//	} catch {}
@@ -99,7 +101,7 @@ async function handleRoute() {
 			//	const updatedQuery = params.toString();
 			//	history.replaceState(null, '', `${location.pathname}${location.search}#/${page}${updatedQuery ? `?${updatedQuery}` : ''}`,);
 			// }
-			
+
 			if (
 				isDateKey(requestedDate) &&
 				requestedDate <= new Date().toLocaleDateString('en-CA') &&
@@ -118,11 +120,11 @@ async function handleRoute() {
 			}
 		}
 		label.textContent =
-			mode === 'daily' ?
-				forcedDate && forcedDate !== new Date().toLocaleDateString('en-CA') ?
-					`Daily - ${formatShortDate(forcedDate)}`
-				:	'Daily'
-			:	'Infinite';
+			mode === 'daily'
+				? forcedDate && forcedDate !== new Date().toLocaleDateString('en-CA')
+					? `Daily - ${formatShortDate(forcedDate)}`
+					: 'Daily'
+				: 'Infinite';
 		restoredRes = await newGame(mode, forcedDate, shouldFade);
 	} else if (page === 'statistics') {
 		const stopPromise = stopGame(shouldFade);
@@ -193,7 +195,7 @@ document.addEventListener('click', (event) => {
 
 window.addEventListener('hashchange', scheduleRoute);
 
-initGame();
+initGame(seed);
 setSettings(settings);
 for (const [key, value] of Object.entries(settings)) rootData[key] = String(value);
 await scheduleRoute();

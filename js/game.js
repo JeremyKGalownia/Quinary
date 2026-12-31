@@ -30,11 +30,7 @@ const settings = {
 
 const rootData = document.documentElement.dataset;
 const keyQueue = [];
-const guessPatternMap = {
-	correct: '🟩',
-	present: '🟨',
-	absent: '⬛',
-};
+const guessPatternMap = { correct: '🟩', present: '🟨', absent: '⬛' };
 
 const guessData = [];
 let allStats;
@@ -56,6 +52,8 @@ let typedWord = Array(5);
 let guessPattern = '';
 let currentCol = 0;
 let currentRow = 0;
+let scrambledSolutions = [];
+let solutionIndex = 0;
 
 function setHardcoreRun(value) {
 	hardcoreRun = value;
@@ -160,15 +158,16 @@ function restoreGameProgress() {
 	const savedGuess = Array.isArray(progress.currentGuess) ? progress.currentGuess : [];
 	const gridEl = document.getElementById('grid');
 	typedWord = Array.from({ length: 5 }, (_, index) =>
-		typeof savedGuess[index] === 'string' && /^[a-z]$/i.test(savedGuess[index]) ?
-			savedGuess[index].toLowerCase()
-		:	null,
+		typeof savedGuess[index] === 'string' && /^[a-z]$/i.test(savedGuess[index])
+			? savedGuess[index].toLowerCase()
+			: null,
 	);
 	const firstEmpty = typedWord.findIndex((letter) => !letter);
-	currentCol =
-		Number.isInteger(progress.currentCol) ? Math.max(0, Math.min(5, progress.currentCol))
-		: firstEmpty === -1 ? 5
-		: firstEmpty;
+	currentCol = Number.isInteger(progress.currentCol)
+		? Math.max(0, Math.min(5, progress.currentCol))
+		: firstEmpty === -1
+			? 5
+			: firstEmpty;
 	gameStatus = progress.status ?? 'playing';
 	isPlaying = gameStatus === 'playing';
 
@@ -457,7 +456,7 @@ function onSwitch(dir, absolute = false) {
 	setCellActive(currentRow, currentCol);
 }
 
-function initGame() {
+function initGame(seed) {
 	try {
 		const settings = JSON.parse(localStorage.getItem('quinary_settings'));
 		for (const [setting, value] of Object.entries(settings)) rootData[setting] = value;
@@ -474,7 +473,33 @@ function initGame() {
 			timerWasRunning = false;
 		},
 	);
+	scrambledSolutions = getScrambled(seed);
 	window.addEventListener('pagehide', saveGameProgress);
+}
+
+function getScrambled(seed) {
+	let h = 2166136261 >>> 0;
+	const str = String(seed);
+	for (let i = 0; i < str.length; i++) {
+		h ^= str.charCodeAt(i);
+		h = Math.imul(h, 16777619);
+	}
+
+	const rng = () => {
+		h |= 0;
+		h = (h + 0x6d2b79f5) | 0;
+		let t = Math.imul(h ^ (h >>> 15), 1 | h);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+
+	const arr = [...validSolutions];
+	for (let i = arr.length - 1; i > 0; i--) {
+		const j = Math.floor(rng() * (i + 1));
+		[arr[i], arr[j]] = [arr[j], arr[i]];
+	}
+
+	return arr;
 }
 
 async function newGame(gamemode, forcedDate = null, shouldFade = false) {
@@ -486,9 +511,9 @@ async function newGame(gamemode, forcedDate = null, shouldFade = false) {
 	puzzleDate = gamemode === 'daily' ? (forcedDate ?? new Date().toLocaleDateString('en-CA')) : null;
 	allStats = await getGameStats();
 	progressKey =
-		gamemode === 'daily' && puzzleDate !== new Date().toLocaleDateString('en-CA') ?
-			`daily_${puzzleDate}_progress`
-		:	`${gamemode}_progress`;
+		gamemode === 'daily' && puzzleDate !== new Date().toLocaleDateString('en-CA')
+			? `daily_${puzzleDate}_progress`
+			: `${gamemode}_progress`;
 
 	isPlaying = true;
 	gameStatus = 'playing';
@@ -501,9 +526,7 @@ async function newGame(gamemode, forcedDate = null, shouldFade = false) {
 	resetKeyboard();
 	resetGrid();
 
-	timer = createTimer({
-		displayEl: document.getElementById('time'),
-	});
+	timer = createTimer({ displayEl: document.getElementById('time') });
 	gameRouteActive = true;
 
 	const restored = restoreGameProgress();
@@ -525,10 +548,15 @@ async function newGame(gamemode, forcedDate = null, shouldFade = false) {
 	if (restored.ok && gameStatus !== 'playing') return getResults();
 	if (restored.ok) return;
 
-	targetWord =
-		gamemode === 'daily' ?
-			dailyWords[puzzleDate]
-		:	validSolutions[Math.floor(Math.random() * validSolutions.length)];
+	if (gamemode === 'daily') targetWord = dailyWords[puzzleDate];
+	else {
+		if (solutionIndex >= scrambledSolutions.length) {
+			solutionIndex = 0;
+			scrambledSolutions = getScrambled(crypto.randomUUID());
+			new URL(window.location.href).searchParams.delete('seed');
+		}
+		targetWord = scrambledSolutions[solutionIndex++];
+	}
 	if (!targetWord) throw new Error('Unable to select a target word.');
 	setCellActive(0, 0);
 }
