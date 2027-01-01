@@ -475,13 +475,14 @@ function initGame(seed) {
 }
 
 function pause() {
-	timerWasRunning = timer?.isRunning() ?? false;
+	if (rootData.paused !== 'true') timerWasRunning = timer?.isRunning() ?? false;
 	timer?.stop();
 	saveGameProgress();
 	rootData.paused = 'true';
 }
 
 function resume() {
+	if (document.visibilityState !== 'visible') return;
 	if (timerWasRunning && isPlaying && gameStatus === 'playing') timer?.start();
 	timerWasRunning = false;
 	rootData.paused = 'false';
