@@ -463,18 +463,28 @@ function initGame(seed) {
 	} catch {}
 	initKeyboard(enqueuKey, onSwitch);
 	initGrid(true, onSwitch);
-	setActions(
-		() => {
-			timerWasRunning = timer?.isRunning() ?? false;
-			timer?.stop();
-		},
-		() => {
-			if (timerWasRunning && isPlaying && gameStatus === 'playing') timer?.start();
-			timerWasRunning = false;
-		},
-	);
+	setActions(pause, resume);
 	scrambledSolutions = getScrambled(seed);
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'hidden') pause();
+		else resume();
+	});
+	window.addEventListener('blur', pause);
+	window.addEventListener('focus', resume);
 	window.addEventListener('pagehide', saveGameProgress);
+}
+
+function pause() {
+	timerWasRunning = timer?.isRunning() ?? false;
+	timer?.stop();
+	saveGameProgress();
+	rootData.paused = 'true';
+}
+
+function resume() {
+	if (timerWasRunning && isPlaying && gameStatus === 'playing') timer?.start();
+	timerWasRunning = false;
+	rootData.paused = 'false';
 }
 
 function getScrambled(seed) {
