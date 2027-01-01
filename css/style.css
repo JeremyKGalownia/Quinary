@@ -1,159 +1,165 @@
 @font-face {
-    font-family: 'Clear Sans';
-    src: url('../clear-sans/ClearSans-Regular.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
+	font-family: 'Clear Sans';
+	src: url('../clear-sans/ClearSans-Regular.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
 }
 
 @font-face {
-    font-family: 'Clear Sans';
-    src: url('../clear-sans/ClearSans-Medium.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
+	font-family: 'Clear Sans';
+	src: url('../clear-sans/ClearSans-Medium.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
 }
 
 :root {
-    --correct: #4e8349;
-    --present: #a5890c;
-    --absent: #444;
-    --bg: #000;
-    --txt: #ededde;
-    --border: #666;
-    --on-tile: var(--txt);
-    --on-correct: var(--on-tile);
-    --on-present: var(--on-tile);
-    --on-absent: var(--on-tile);
-    color-scheme: dark;
-    --border-active: color-mix(in srgb, var(--border), var(--txt) 37.5%);
-    --border-subtle: color-mix(in srgb, var(--border), var(--bg) 50%);
-    --surface-hover: color-mix(in srgb, var(--bg), var(--txt) 10%);
-    --surface: color-mix(in srgb, var(--bg), var(--txt) 10.5%);
-    --surface-raised: color-mix(in srgb, var(--bg), var(--txt) 17.2%);
-    --txt-muted: color-mix(in srgb, var(--bg), var(--txt) 57.1%);
-    --txt-soft: color-mix(in srgb, var(--bg), var(--txt) 71.4%);
-    /* ty claude for the formulas for the colros */
-    --gap: 5px;
+	--correct: #4e8349;
+	--present: #a5890c;
+	--absent: #444;
+	--bg: #000;
+	--txt: #ededde;
+	--border: #666;
+	--on-tile: var(--txt);
+	--on-correct: var(--on-tile);
+	--on-present: var(--on-tile);
+	--on-absent: var(--on-tile);
+	color-scheme: dark;
+	--border-active: color-mix(in srgb, var(--border), var(--txt) 37.5%);
+	--border-subtle: color-mix(in srgb, var(--border), var(--bg) 50%);
+	--surface-hover: color-mix(in srgb, var(--bg), var(--txt) 10%);
+	--surface: color-mix(in srgb, var(--bg), var(--txt) 10.5%);
+	--surface-raised: color-mix(in srgb, var(--bg), var(--txt) 17.2%);
+	--txt-muted: color-mix(in srgb, var(--bg), var(--txt) 57.1%);
+	--txt-soft: color-mix(in srgb, var(--bg), var(--txt) 71.4%);
+	/* ty claude for the formulas for the colros */
+	--gap: 5px;
 
-    &[data-ready="true"] {
-        main {
-            opacity: 1;
-        }
+	&[data-ready='true'] {
+		main {
+			opacity: 1;
+		}
 
-        #loading-container {
-            opacity: 0;
-            pointer-events: none;
-        }
-    }
+		#loading-container {
+			opacity: 0;
+			pointer-events: none;
+		}
+	}
 
-    &[data-speedrun="true"] {
-        .game * {
-            animation-duration: 0s !important;
-            animation-delay: 0s !important;
-            transition-duration: 0s !important;
-            transition-delay: 0s !important;
-        }
+	&[data-speedrun='true'] {
+		.game * {
+			animation-duration: 0s !important;
+			animation-delay: 0s !important;
+			transition-duration: 0s !important;
+			transition-delay: 0s !important;
+		}
 
-        #grid .row.shake {
-            animation: shake 0.2s ease !important;
-        }
-    }
+		#grid .row.shake {
+			animation: shake 0.2s ease !important;
+		}
+	}
 
-    &[data-show-timer="false"] #meta {
-        visibility: hidden;
-    }
+	&[data-show-timer='false'] #meta {
+		visibility: hidden;
+	}
 
-    &[data-speedrun="true"] #time {
-        --mode: "speed"
-    }
+	&[data-speedrun='true'] #time {
+		--mode: 'speed';
+	}
 
-    &[data-page="statistics"] #statistics-page {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-        transition: opacity 0.2s ease, visibility 0s;
-    }
+	&[data-page='statistics'] #statistics-page {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transition:
+			opacity 0.2s ease,
+			visibility 0s;
+	}
 
-    &:not([data-page="play"]) {
-        #keyboard, .game {
-            opacity: 0;
-            display: none;
-        }
-    }
+	&:not([data-page='play']) {
+		#keyboard,
+		.game {
+			opacity: 0;
+			display: none;
+		}
+	}
 
-    &[data-mode="daily"] {
-        #archive-menu {
-            display: block !important;
-        }
+	&[data-mode='daily'] {
+		#archive-menu {
+			display: block !important;
+		}
 
-        #results-next {
-            display: none;
-        }
-    }
+		#results-next {
+			display: none;
+		}
+	}
 
-    &:not([data-page=""]) #menu {
-        display: none;
-        opacity: 0;
-    }
+	&:not([data-page='']) #menu {
+		display: none;
+		opacity: 0;
+	}
 
+	&[data-paused='true'] #grid .row .cell span {
+		opacity: 0;
+	}
 }
 
-:root[data-theme="light"] {
-    --correct: #4f9449;
-    --present: #b09530;
-    --absent: #787c7e;
-    --bg: #fff;
-    --txt: #1a1a1b;
-    --border: #b0b3b8;
-    --on-tile: #fff;
-    color-scheme: light;
+:root[data-theme='light'] {
+	--correct: #4f9449;
+	--present: #b09530;
+	--absent: #787c7e;
+	--bg: #fff;
+	--txt: #1a1a1b;
+	--border: #b0b3b8;
+	--on-tile: #fff;
+	color-scheme: light;
 }
 
 html,
 body {
-    width: 100%;
-    min-height: 100%;
-    position: fixed;
-    background: var(--bg);
-    color: var(--txt);
+	width: 100%;
+	min-height: 100%;
+	position: fixed;
+	background: var(--bg);
+	color: var(--txt);
 }
 
 body {
-    min-height: 100dvh;
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    transition: opacity 0.32s ease;
+	min-height: 100dvh;
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	transition: opacity 0.32s ease;
 
-    @starting-style {
-        opacity: 0;
-    }
+	@starting-style {
+		opacity: 0;
+	}
 }
 
 .correct {
-    --tile-color: var(--correct);
-    --tile-text: var(--on-correct);
+	--tile-color: var(--correct);
+	--tile-text: var(--on-correct);
 }
 
 .present {
-    --tile-color: var(--present);
-    --tile-text: var(--on-present);
+	--tile-color: var(--present);
+	--tile-text: var(--on-present);
 }
 
 .absent {
-    --tile-color: var(--absent);
-    --tile-text: var(--on-absent);
+	--tile-color: var(--absent);
+	--tile-text: var(--on-absent);
 }
 
 main {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    flex-direction: column;
-    justify-content: space-evenly;
-    width: 100%;
-    position: relative;
-    opacity: 0;
-    transition: opacity 0.32s ease;
+	display: flex;
+	flex: 1;
+	align-items: center;
+	flex-direction: column;
+	justify-content: space-evenly;
+	width: 100%;
+	position: relative;
+	opacity: 0;
+	transition: opacity 0.32s ease;
 }
